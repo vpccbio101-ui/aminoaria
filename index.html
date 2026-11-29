@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AminoAria — every protein has a song</title>
+<meta name="description" content="AminoAria turns real protein sequences from the NCBI database into violin and flute music. Created by Pengfei Song.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: wonder with lab precision — a concert program printed by a biology lab
+   IDEA: a score sheet where the staff lines are the 20 amino acids
+   PICTURE: a live piano-roll "score" of the protein, its rows ordered oily-low to water-loving-high
+   COLOUR and TYPE: deep spruce stage, white paper, amber-to-blue hydropathy ramp, coral playhead; Fraunces + Inter
+   LAYOUT: stage band on top, then five steps as calm stacked sections, About at the end */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1413);--ink:light-dark(#15201f,#e6eeec);--muted:light-dark(#566765,#9db0ad);
+--line:light-dark(#e2e8e6,#22302e);--card:light-dark(#f4f7f6,#121d1c);--card2:light-dark(#ffffff,#172422);
+--stage:light-dark(#0f3d3a,#0a2725);--stage2:light-dark(#14504b,#0f3532);--stageInk:#eaf4f1;
+--accent:#ff6f4e;--accentInk:#1b0b05;--ok:light-dark(#0f7a5f,#5fd3ad);--warn:light-dark(#9a5b00,#f2b450)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px;font-weight:500}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.muted{color:var(--muted)}.small{font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card2);font-weight:600}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accentInk)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+select,input[type=text],textarea{min-height:44px;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2)}
+/* stage */
+.hero{background:var(--stage);color:var(--stageInk)}
+.brand{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.brand h1{font-size:clamp(40px,6vw,64px);letter-spacing:-.01em}
+.brand .tag{font-size:clamp(17px,2vw,21px);max-width:36ch;margin:8px 0 0;color:#cfe3de}
+.brand .by{font-size:14px;color:#a9c8c1;margin:0}
+.stagebox{background:var(--stage2);border-radius:18px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.25)}
+.fig{position:relative;height:clamp(260px,38vw,380px)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.transport{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
+.playbig{width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:var(--accentInk);display:grid;place-items:center;flex:none}
+.playbig svg{width:22px;height:22px}
+.playbig:disabled{opacity:.4}
+.now{flex:1 1 220px}
+.now b{display:block;font-weight:600}
+.now span{font-size:14px;color:#a9c8c1}
+.time{font:500 15px "JetBrains Mono",monospace;white-space:nowrap;color:#cfe3de}
+.ghost{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:var(--stageInk);font-weight:600}
+.ghost:disabled{opacity:.4}
+/* steps nav */
+.steps{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.steps a{flex:none;text-decoration:none;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted)}
+.steps a.done{color:var(--ink)}
+.steps a.done::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
+section{border-bottom:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+.head .num{font:600 14px Inter;color:var(--accent);display:block;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{min-height:40px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px}
+.card{text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);min-height:44px;display:flex;flex-direction:column;gap:3px}
+.card:hover{border-color:var(--muted)}
+.card[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;background:var(--card2)}
+.card b{font-weight:600}
+.card i,.card small{font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
+.plist .card b{font-size:17px}
+.plist .card span{font-size:15px}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.seg button{min-height:38px;padding:6px 16px;border-radius:999px;border:0;background:transparent;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+label.check{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
+label.check input{width:20px;height:20px;accent-color:var(--accent)}
+.listen{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.listen{grid-template-columns:minmax(0,1fr)}}
+.ptitle{font-family:Fraunces,Georgia,serif;font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 6px}
+.status{padding:12px 14px;border-radius:12px;background:var(--card);font-size:15px;margin:12px 0}
+.status.err{border-left:4px solid var(--warn)}
+.status.ok{border-left:4px solid var(--ok)}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:14px 0}
+.fact{padding:10px 12px;border-radius:12px;background:var(--card)}
+.fact b{display:block;font:600 20px Inter;white-space:nowrap}
+.fact span{font-size:13px;color:var(--muted)}
+.seq{font:500 14px/1.9 "JetBrains Mono",monospace;word-break:break-all;max-height:260px;overflow:auto;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.seq span{padding:1px 0;border-radius:3px}
+.seq span.off{opacity:.35}
+.seq span.on{background:var(--accent);color:var(--accentInk)}
+.seq i{font-style:normal;margin-right:.6em}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;font-size:13px}
+.legend div{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;background:var(--card)}
+.legend b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;color:#14100c;font:600 13px "JetBrains Mono",monospace;flex:none}
+.legend em{font-style:normal;margin-left:auto;font-family:"JetBrains Mono",monospace;color:var(--muted);white-space:nowrap}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+.slot{padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.slot h3{margin:2px 0 4px}
+.slot .tagl{font-size:13px;font-weight:600;color:var(--accent)}
+.aln{font:500 13px/1.45 "JetBrains Mono",monospace;overflow-x:auto;white-space:pre;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);max-height:320px;overflow-y:auto}
+.aln .m{color:var(--ok)}
+.aln span.on{background:var(--accent);color:var(--accentInk)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.about{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px}
+@media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
+.pitch p{font-size:18px;max-width:62ch}
+.pitch .sig{font-family:Fraunces,Georgia,serif;font-size:20px}
+.how li{margin-bottom:10px}
+.psteps{margin:0 0 10px;padding-left:22px;font-size:15px}.psteps li{margin-bottom:6px}
+footer{padding:24px max(5vw,16px);font-size:14px;color:var(--muted)}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+</style>
+</head>
+<body>
+
+<header class="hero band" id="top">
+  <div class="wrap">
+    <div class="brand">
+      <div>
+        <h1>AminoAria</h1>
+        <p class="tag">Every protein has a song. Pick a creature, an organ and a protein, and hear its real amino acid sequence played on violin or flute.</p>
+      </div>
+      <p class="by">Created by Pengfei Song</p>
+    </div>
+    <div class="stagebox">
+      <div class="fig"><canvas id="score" aria-label="Musical score of the selected protein"></canvas></div>
+      <div class="transport">
+        <button class="playbig" id="tPlay" aria-label="Play" disabled><svg viewBox="0 0 24 24" fill="currentColor" id="tIcon"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+        <div class="now"><b id="tTitle">The 20-note alphabet</b><span id="tSub">Oily amino acids sing low, water-loving ones sing high. Choose a protein below to compose.</span></div>
+        <span class="time" id="tTime">0:00 / 0:00</span>
+        <button class="ghost" id="tStop" disabled>Stop</button>
+        <button class="ghost" id="tDl" disabled>Download .mid</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="steps" aria-label="Steps">
+  <a href="#species" id="n-species">Species</a><a href="#organ" id="n-organ">Organ</a><a href="#protein" id="n-protein">Protein</a><a href="#listen" id="n-listen">Listen</a><a href="#compare" id="n-compare">Duet</a><a href="#about">About</a>
+</nav>
+
+<main>
+<section class="band" id="species"><div class="wrap">
+  <div class="head"><div><span class="num">Step 1</span><h2>Choose a species</h2></div>
+    <input type="text" id="spSearch" placeholder="Search, e.g. tiger" aria-label="Search species"></div>
+  <div class="chips" id="spFilter"></div>
+  <div class="grid" id="spGrid"></div>
+  <details style="margin-top:16px">
+    <summary>Add a species that is not listed</summary>
+    <form id="spAdd" class="row" style="align-items:end;margin-top:6px">
+      <label class="field">Common name<input type="text" id="addName" placeholder="Red fox" required></label>
+      <label class="field">Scientific name<input type="text" id="addSci" placeholder="Vulpes vulpes" required></label>
+      <label class="field">Kind<select id="addKind"><option value="mammal">Animal with a backbone</option><option value="insect">Insect</option><option value="plant">Plant</option></select></label>
+      <button class="btn" type="submit">Add species</button>
+    </form>
+  </details>
+</div></section>
+
+<section class="band" id="organ"><div class="wrap">
+  <div class="head"><div><span class="num">Step 2</span><h2>Choose an organ</h2></div><span class="muted" id="orgFor"></span></div>
+  <div id="orgGrid" class="grid"><div class="empty">Pick a species first.</div></div>
+</div></section>
+
+<section class="band" id="protein"><div class="wrap">
+  <div class="head"><div><span class="num">Step 3</span><h2>Choose a protein</h2></div>
+    <div class="row"><span class="muted small" id="pPage"></span><button class="btn" id="pMore" disabled>Show 10 different proteins</button></div></div>
+  <div id="pList" class="plist"><div class="empty">Pick an organ to see ten proteins that work there.</div></div>
+</div></section>
+
+<section class="band" id="listen"><div class="wrap">
+  <div class="head"><div><span class="num">Step 4</span><h2>Listen to your protein</h2></div></div>
+  <div class="listen">
+    <div>
+      <p class="ptitle" id="lTitle">No protein yet</p>
+      <div class="muted" id="lMeta">Choose a species, organ and protein. AminoAria will fetch its sequence from the NCBI Protein database.</div>
+      <div class="status hidden" id="lStatus"></div>
+      <div class="facts hidden" id="lFacts"></div>
+      <div class="row" style="margin:6px 0 14px">
+        <button class="btn primary" id="lPlay" disabled>Play</button>
+        <button class="btn" id="lDl" disabled>Download .mid</button>
+        <button class="btn" id="lA" disabled>Use as A</button>
+        <button class="btn" id="lB" disabled>Use as B</button>
+      </div>
+      <div class="seq hidden" id="lSeq"></div>
+      <details id="paste" style="margin-top:10px">
+        <summary>Paste a FASTA sequence from NCBI</summary>
+        <p class="muted small" style="margin:0 0 6px">Use this if the automatic download does not work, or to compose any protein you like.</p>
+        <ol class="psteps">
+          <li><a id="pasteLink" href="https://www.ncbi.nlm.nih.gov/protein/" target="_blank" rel="noopener">Open NCBI Protein</a>. After you pick a protein above, this link already searches for it in your species. You can also type words such as <i>hemoglobin beta tiger</i> into NCBI’s search box.</li>
+          <li>Click a result. Records whose number starts with NP_ or XP_ are the curated RefSeq ones. Skip any marked “partial”.</li>
+          <li>Near the top of the record, click <b>FASTA</b>. The page changes to a line starting with “&gt;” followed by the amino acid letters.</li>
+          <li>Select everything from the “&gt;” to the last letter and copy it (Ctrl+C, or ⌘+C on a Mac).</li>
+          <li>Paste it in the box below and press <b>Compose from paste</b>. For a duet, then press “Use as A” or “Use as B”.</li>
+        </ol>
+        <textarea id="pasteBox" rows="4" style="width:100%" placeholder=">my protein&#10;MVHLTPEEKSAVTALWGKV..."></textarea>
+        <div class="row" style="margin-top:8px"><input type="text" id="pasteName" placeholder="Name (optional)" aria-label="Name for pasted sequence"><button class="btn" id="pasteGo">Compose from paste</button></div>
+      </details>
+    </div>
+    <div>
+      <h3 style="margin-bottom:10px">Sound</h3>
+      <div class="row" style="margin-bottom:12px">
+        <div class="seg" role="group" aria-label="Instrument"><button data-inst="violin" aria-pressed="true">Violin</button><button data-inst="flute" aria-pressed="false">Flute</button></div>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <label class="field">Mood<select id="mood"><option value="major">Bright (D major)</option><option value="minor">Moody (D minor)</option><option value="dorian">Folk (D Dorian)</option></select></label>
+        <label class="field">Length<select id="len"><option value="2min">About 2 minutes</option><option value="full">Whole protein</option></select></label>
+      </div>
+      <label class="check"><input type="checkbox" id="acc" checked> Harp and cello accompaniment</label>
+      <h3 style="margin:14px 0 10px">Which note is which</h3>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="compare"><div class="wrap">
+  <div class="head"><div><span class="num">Step 5</span><h2>Two-protein duet</h2></div>
+    <span class="muted small">A plays violin, B plays flute. Where evolution kept the same amino acid, they sing in unison.</span></div>
+  <div class="slots">
+    <div class="slot" id="slotA"><span class="tagl">A · violin</span><h3>Empty</h3><p class="muted small" style="margin:0">Load a protein in Step 4, then press “Use as A”.</p></div>
+    <div class="slot" id="slotB"><span class="tagl">B · flute</span><h3>Empty</h3><p class="muted small" style="margin:0">Press “Use as B”, or fetch the same protein from another species below.</p></div>
+  </div>
+  <div class="row" style="margin:14px 0">
+    <label class="field">Same protein as A, from<select id="qSp" disabled><option>Load A first</option></select></label>
+    <button class="btn" id="qGo" disabled>Fetch as B</button>
+  </div>
+  <div class="status hidden" id="cStatus"></div>
+  <div class="facts hidden" id="cFacts"></div>
+  <div class="row" style="margin-bottom:14px">
+    <button class="btn primary" id="cPlay" disabled>Play duet</button>
+    <button class="btn" id="cDl" disabled>Download duet .mid</button>
+    <button class="btn" id="cSwap" disabled>Swap A and B</button>
+  </div>
+  <div class="aln hidden" id="aln"></div>
+</div></section>
+
+<section class="band" id="about"><div class="wrap about">
+  <div class="pitch">
+    <h2 style="margin-bottom:14px">Biology you can hear</h2>
+    <p>Inside every cell of every living thing, proteins are written in an alphabet of just twenty amino acids. A tiger’s heartbeat, a frog’s skin, the gel inside an aloe leaf: each depends on these strings of letters, hundreds or thousands long.</p>
+    <p>AminoAria reads those real sequences from the NCBI Protein database and turns them into music. Oily, water-fearing amino acids sing low. Charged, water-loving ones rise to the top. When an amino acid repeats, its note holds. Every piece stays in key and is harmonized bar by bar, so what you hear is the molecule itself, given a voice.</p>
+    <p>Then play two species together. Where evolution kept the same amino acid for millions of years, violin and flute meet in unison. Where life took a different path, they part. Biology is not only something to memorize. It is something to listen to.</p>
+    <p class="sig">— Pengfei Song, creator of AminoAria</p>
+  </div>
+  <div class="how">
+    <h3 style="margin-bottom:12px">How the music is made</h3>
+    <ol>
+      <li><b>One note per amino acid.</b> The 20 amino acids are sorted by the Kyte–Doolittle hydropathy scale and given 20 consecutive notes of a D scale, from D4 up to B6.</li>
+      <li><b>Repeats hold.</b> Two or more identical amino acids in a row become one longer note.</li>
+      <li><b>Always in key.</b> Every note belongs to the chosen scale, and a harmonizer picks the chord for each bar that best fits the melody.</li>
+      <li><b>About two minutes.</b> The tempo adapts to the protein’s length. Short proteins repeat and the accompaniment grows; very long ones play their first 600 amino acids, or choose “Whole protein”.</li>
+      <li><b>Two-protein duet.</b> Two sequences are aligned (Needleman–Wunsch), so matching positions play at the same moment and gaps rest.</li>
+      <li><b>Real data.</b> Sequences come live from NCBI Protein through E-utilities, preferring curated RefSeq records. If a species has no record, AminoAria uses its closest available relative and says so.</li>
+    </ol>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">AminoAria · created by Pengfei Song · Protein sequences from the NCBI Protein database, National Library of Medicine. NCBI is not affiliated with AminoAria; see the <a href="https://www.ncbi.nlm.nih.gov/home/about/policies/" target="_blank" rel="noopener">NCBI disclaimer and copyright notice</a>. Music files are standard MIDI (.mid) and open in GarageBand, MuseScore, FL Studio and most music apps.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------------- species ---------------- */
+const GROUPS={mammal:['Mammals','#e9a23b'],bird:['Birds','#e5603f'],reptile:['Reptiles','#9a7b3c'],amphibian:['Amphibians','#2f9e7e'],fish:['Fish','#3d6fc2'],insect:['Insects','#b5487d'],plant:['Plants','#4f9a3a']};
+const VERT=new Set(['mammal','bird','reptile','amphibian','fish']);
+const SPECIES=[
+ {id:'human',name:'Human',sci:'Homo sapiens',grp:'mammal',model:1},
+ {id:'chimp',name:'Chimpanzee',sci:'Pan troglodytes',grp:'mammal',fb:['Hominidae']},
+ {id:'dog',name:'Dog',sci:'Canis lupus familiaris',grp:'mammal',fb:['Canis lupus','Canidae']},
+ {id:'cat',name:'Cat',sci:'Felis catus',grp:'mammal',fb:['Felidae']},
+ {id:'tiger',name:'Tiger',sci:'Panthera tigris',grp:'mammal',fb:['Panthera','Felidae']},
+ {id:'mouse',name:'Mouse',sci:'Mus musculus',grp:'mammal',model:1},
+ {id:'cow',name:'Cow',sci:'Bos taurus',grp:'mammal',fb:['Bovidae']},
+ {id:'elephant',name:'African elephant',sci:'Loxodonta africana',grp:'mammal',fb:['Elephantidae']},
+ {id:'dolphin',name:'Bottlenose dolphin',sci:'Tursiops truncatus',grp:'mammal',fb:['Delphinidae','Cetacea']},
+ {id:'chicken',name:'Chicken',sci:'Gallus gallus',grp:'bird',fb:['Galliformes']},
+ {id:'lizard',name:'Lizard (green anole)',sci:'Anolis carolinensis',grp:'reptile',fb:['Squamata']},
+ {id:'frog',name:'Frog (clawed frog)',sci:'Xenopus tropicalis',grp:'amphibian',fb:['Xenopus laevis','Anura']},
+ {id:'zebrafish',name:'Zebrafish',sci:'Danio rerio',grp:'fish',fb:['Cyprinidae']},
+ {id:'grasshopper',name:'Grasshopper',sci:'Schistocerca americana',grp:'insect',fb:['Schistocerca gregaria','Schistocerca','Locusta migratoria','Orthoptera']},
+ {id:'fly',name:'Fruit fly',sci:'Drosophila melanogaster',grp:'insect',model:1},
+ {id:'bee',name:'Honeybee',sci:'Apis mellifera',grp:'insect',fb:['Apis','Hymenoptera']},
+ {id:'aloe',name:'Aloe vera',sci:'Aloe vera',grp:'plant',fb:['Aloe','Asphodelaceae','Asparagus officinalis','Arabidopsis thaliana']},
+ {id:'rice',name:'Rice',sci:'Oryza sativa',grp:'plant',fb:['Oryza','Poaceae']},
+ {id:'corn',name:'Corn',sci:'Zea mays',grp:'plant',fb:['Poaceae']},
+ {id:'tomato',name:'Tomato',sci:'Solanum lycopersicum',grp:'plant',fb:['Solanum','Solanaceae']},
+ {id:'sunflower',name:'Sunflower',sci:'Helianthus annuus',grp:'plant',fb:['Asteraceae']},
+ {id:'cress',name:'Thale cress',sci:'Arabidopsis thaliana',grp:'plant',model:1}
+];
+const kindOf=sp=>VERT.has(sp.grp)?'vert':sp.grp;
+
+/* ---------------- organs ---------------- */
+const ORGANS={
+ vert:[['blood','Blood','Carries oxygen, fights germs, heals wounds'],['heart','Heart','The pump that never rests'],['lung','Lungs','Where air meets blood'],['liver','Liver','The body’s chemical factory'],['brain','Brain','Thought, memory and feeling'],['muscle','Muscle','Movement and strength'],['eye','Eye','Turning light into sight'],['skin','Skin','Armor, color and touch'],['kidney','Kidney','The body’s water filter']],
+ insect:[['hemolymph','Hemolymph (insect blood)','Green, yellow or clear, never red'],['ibrain','Brain','Navigates, learns and keeps time'],['flight','Flight muscle','One of the busiest tissues in nature'],['gut','Gut','Digests leaves, nectar and more'],['fatbody','Fat body','The insect’s liver and pantry'],['ieye','Compound eye','Thousands of tiny lenses']],
+ plant:[['leaf','Leaf','Solar panel and air filter'],['root','Root','Water, minerals and anchoring'],['stem','Stem','Plumbing and support'],['flower','Flower','Color, scent and seeds-to-be'],['seed','Seed','A packed lunch for the next generation']]
+};
+
+/* ---------------- proteins: name|what it does|gene symbols|title keywords (alternatives ;)|exclude words ---------------- */
+const PROT={
+blood:`Hemoglobin beta|The oxygen taxi: carries oxygen inside red blood cells|HBB|hemoglobin subunit beta;hemoglobin beta
+Hemoglobin alpha|Hemoglobin’s partner chain; two alphas and two betas make one oxygen carrier|HBA1,HBAA,HBA|hemoglobin subunit alpha;hemoglobin alpha
+Serum albumin|The most common blood protein; ferries hormones and keeps fluid inside vessels|ALB|albumin
+Fibrinogen beta|Turns into fibrin threads that knit a blood clot|FGB|fibrinogen beta
+Prothrombin|The clotting enzyme that turns fibrinogen into a clot|F2|prothrombin
+Transferrin|An iron delivery truck for growing cells|TF|serotransferrin;transferrin
+Haptoglobin|Mops up hemoglobin that leaks from broken red cells|HP|haptoglobin
+Apolipoprotein A-I|The backbone of HDL, the “good cholesterol” carrier|APOA1|apolipoprotein A-I;apolipoprotein A1
+Carbonic anhydrase 1|Turns carbon dioxide into bicarbonate so blood can carry it away|CA1|carbonic anhydrase 1
+Band 3 anion exchanger|A red-cell doorway that swaps chloride for bicarbonate|SLC4A1|band 3 anion;anion exchange protein 1
+Lysozyme|A natural antibiotic that cuts bacterial cell walls|LYZ|lysozyme
+Complement C3|Tags invaders so immune cells can find and destroy them|C3|complement C3
+Ferritin heavy chain|A hollow cage that safely stores iron|FTH1|ferritin heavy
+Hemopexin|Grabs loose heme so it cannot damage tissues|HPX|hemopexin
+Alpha-1-antitrypsin|A guard that stops enzymes from damaging the lungs|SERPINA1|alpha-1-antitrypsin;alpha-1-antiproteinase
+von Willebrand factor|Glues platelets to the wall of a damaged vessel|VWF|von Willebrand factor
+Integrin beta-3|Lets platelets grab each other to plug a leak|ITGB3|integrin beta-3
+Myeloperoxidase|White blood cells use it to make germ-killing bleach|MPO|myeloperoxidase
+GATA1|A master switch that tells stem cells to become red blood cells|GATA1|GATA-binding factor 1;erythroid transcription factor
+Hepcidin|A tiny hormone that controls how much iron enters the blood|HAMP|hepcidin`,
+heart:`Beta-myosin heavy chain|The motor that pulls heart muscle together every beat|MYH7|myosin-7
+Cardiac actin|The rope that myosin motors pull on|ACTC1|actin alpha cardiac
+Cardiac troponin T|Anchors the calcium switch to the muscle filament|TNNT2|troponin T cardiac
+Cardiac troponin I|The brake on contraction; doctors test for it after heart attacks|TNNI3|troponin I cardiac
+Troponin C|The calcium sensor that starts each squeeze|TNNC1|troponin C
+Tropomyosin|Lies along actin and gates where myosin can bind|TPM1|tropomyosin alpha-1;tropomyosin
+Myosin light chain 2|Fine-tunes the force of the ventricles|MYL2|myosin regulatory light chain 2
+Atrial natriuretic peptide|A heart hormone that lowers blood pressure|NPPA|natriuretic peptides A;natriuretic peptide
+B-type natriuretic peptide|Released when the heart is stretched; a heart-failure marker|NPPB|natriuretic peptides B
+Ryanodine receptor 2|A giant channel that floods heart cells with calcium|RYR2|ryanodine receptor 2
+SERCA2 calcium pump|Pumps calcium back into storage so the heart can relax|ATP2A2|calcium ATPase 2
+Phospholamban|A tiny brake on the calcium pump|PLN|phospholamban
+Cardiac sodium channel|Fires the electrical spark of each heartbeat|SCN5A|sodium channel protein type 5
+hERG potassium channel|Resets the heart’s electrical rhythm after each beat|KCNH2|potassium voltage-gated channel subfamily H member 2
+Connexin 43|Forms tunnels so the beat spreads from cell to cell|GJA1|gap junction alpha-1
+Titin|The largest known protein, a molecular spring in muscle|TTN|titin
+Cytochrome c|Passes electrons in the cell’s power plant; a classic for building family trees of life|CYCS,CYC|cytochrome c|oxidase,reductase,peroxidase,lyase
+Creatine kinase (mitochondrial)|Stores quick energy for the next heartbeat|CKMT2|creatine kinase S-type
+NKX2-5|A master gene that builds the heart in the embryo|NKX2-5|homeobox protein Nkx-2.5
+TBX5|Shapes the heart and the arms in the embryo|TBX5|T-box transcription factor TBX5`,
+lung:`Surfactant protein C|Keeps tiny air sacs from collapsing when you breathe out|SFTPC|surfactant protein C;pulmonary surfactant-associated protein C
+Surfactant protein B|Spreads the surfactant film across the air sacs|SFTPB|surfactant protein B;pulmonary surfactant-associated protein B
+Surfactant protein A|Coats inhaled germs so immune cells can catch them|SFTPA1,SFTPA|surfactant protein A;pulmonary surfactant-associated protein A
+Surfactant protein D|Another germ-catching lung protein|SFTPD|surfactant protein D;pulmonary surfactant-associated protein D
+Aquaporin 5|A water channel that keeps airways moist|AQP5|aquaporin-5
+CFTR|A chloride channel; when broken it causes cystic fibrosis|CFTR|cystic fibrosis transmembrane conductance regulator
+Elastin|Lets the lungs stretch and spring back|ELN|elastin
+FOXJ1|Master switch for the beating hairs (cilia) that sweep airways clean|FOXJ1|forkhead box protein J1
+Ciliary dynein|The motor inside each airway hair|DNAH5|dynein axonemal heavy chain 5;dynein heavy chain 5
+ACE|Makes a hormone that raises blood pressure; the lungs are full of it|ACE|angiotensin-converting enzyme
+ACE2|The doorway the COVID-19 virus uses to enter cells|ACE2|angiotensin-converting enzyme 2
+NKX2-1|The master gene that builds lungs and thyroid|NKX2-1|homeobox protein Nkx-2.1
+RAGE|Marks the paper-thin cells where gas exchange happens|AGER|advanced glycosylation end product-specific receptor
+LAMP3|Found on the tiny packets that store surfactant|LAMP3|lysosome-associated membrane glycoprotein 3
+ABCA3|Packs surfactant into storage packets|ABCA3|ATP-binding cassette sub-family A member 3
+Napsin A|Trims surfactant protein B into its working form|NAPSA|napsin-A
+CYP1A1|Breaks down chemicals from smoke and pollution|CYP1A1|cytochrome P450 1A1
+TMPRSS2|A protein-cutting enzyme that viruses hijack to infect airways|TMPRSS2|transmembrane protease serine 2
+Club cell protein CC16|Calms inflammation in the small airways|SCGB1A1|uteroglobin
+Mucin 5B|The main building block of airway mucus|MUC5B|mucin-5B`,
+liver:`CYP3A4|Breaks down about half of all medicines|CYP3A4,CYP3A|cytochrome P450 3A
+CYP2E1|Helps break down alcohol and solvents|CYP2E1|cytochrome P450 2E1
+Alcohol dehydrogenase|The first step of turning alcohol into harmless products|ADH1B,ADH1|alcohol dehydrogenase 1
+ALDH2|Clears toxic acetaldehyde; a common variant causes facial flushing|ALDH2|aldehyde dehydrogenase mitochondrial
+Transthyretin|Carries thyroid hormone and vitamin A in the blood|TTR|transthyretin
+Apolipoprotein B|The scaffold of LDL, the “bad cholesterol” particle|APOB|apolipoprotein B-100;apolipoprotein B
+Glucose-6-phosphatase|Releases sugar from the liver into the blood|G6PC1,G6PC|glucose-6-phosphatase
+PEPCK|Builds new sugar when you have not eaten for a while|PCK1|phosphoenolpyruvate carboxykinase cytosolic
+Glucokinase|The liver’s sugar sensor|GCK|hexokinase-4;glucokinase
+CPS1|The first step in turning toxic ammonia into urea|CPS1|carbamoyl-phosphate synthase
+OTC|A middle step of the urea cycle|OTC|ornithine carbamoyltransferase
+Arginase 1|The final step of the urea cycle|ARG1|arginase-1
+Fatty acid synthase|Builds fat from extra sugar|FASN|fatty acid synthase
+HMG-CoA reductase|Makes cholesterol; the target of statin drugs|HMGCR|3-hydroxy-3-methylglutaryl-coenzyme A reductase
+C-reactive protein|An alarm signal that rises during inflammation|CRP|C-reactive protein
+Bile salt export pump|Pushes out bile salts so we can digest fats|ABCB11|bile salt export pump
+UGT1A1|Processes bilirubin; when slow, skin turns yellow (jaundice)|UGT1A1|UDP-glucuronosyltransferase 1A1;UDP-glucuronosyltransferase 1-1
+Antithrombin|Keeps blood from clotting when it should not|SERPINC1|antithrombin-III;antithrombin
+HNF4A|A master switch that keeps liver cells acting like liver cells|HNF4A|hepatocyte nuclear factor 4-alpha
+Metallothionein|A tiny sponge that soaks up toxic metals like cadmium|MT2A,MT1A,MT1,MT2|metallothionein`,
+brain:`GFAP|The skeleton of star-shaped support cells (astrocytes)|GFAP|glial fibrillary acidic protein
+Myelin basic protein|Wraps nerve fibers like insulation on a wire|MBP|myelin basic protein
+SNAP25|Helps nerve cells release chemical messages|SNAP25|synaptosomal-associated protein 25
+Synaptophysin|Sits on the tiny bubbles that hold neurotransmitters|SYP|synaptophysin
+Amyloid precursor protein|Its fragments form the plaques seen in Alzheimer’s disease|APP|amyloid-beta precursor protein;amyloid beta precursor protein
+Tau|Keeps the neuron’s internal tracks straight; forms tangles in Alzheimer’s|MAPT|microtubule-associated protein tau
+Alpha-synuclein|A small protein that clumps in Parkinson’s disease|SNCA|alpha-synuclein
+BDNF|“Fertilizer” that helps neurons grow and form memories|BDNF|brain-derived neurotrophic factor
+NMDA receptor GluN1|A gate for learning and memory|GRIN1|glutamate receptor ionotropic NMDA 1
+GABA-A receptor alpha-1|The brain’s calming-signal receiver|GABRA1|gamma-aminobutyric acid receptor subunit alpha-1
+Tyrosine hydroxylase|The first step in making dopamine|TH|tyrosine 3-monooxygenase;tyrosine hydroxylase
+Serotonin transporter|Recycles serotonin; the target of many antidepressants|SLC6A4|sodium-dependent serotonin transporter
+Oxytocin|The “bonding” hormone, made in the brain|OXT|oxytocin-neurophysin 1;oxytocin
+Vasopressin|A brain hormone that tells the kidneys to save water|AVP|vasopressin-neurophysin 2;vasopressin
+Huntingtin|Has a long run of one amino acid; too long causes Huntington’s disease|HTT|huntingtin
+Prion protein|Harmless normally, but misfolded it causes mad cow disease|PRNP|major prion protein;prion protein
+Neurofilament light|Gives long nerve fibers their strength|NEFL|neurofilament light polypeptide
+FOXP2|A gene linked to speech in people and song in birds|FOXP2|forkhead box protein P2
+CLOCK|Keeps the body’s 24-hour clock ticking|CLOCK|circadian locomoter output cycles
+Dopamine receptor D2|Receives dopamine, the reward signal|DRD2|D(2) dopamine receptor;dopamine receptor D2`,
+muscle:`Skeletal actin|The thin filament that muscle motors pull|ACTA1|actin alpha skeletal
+Fast myosin|The motor of fast, powerful muscle fibers|MYH2|myosin-2
+Myoglobin|Stores oxygen inside muscle; it is what makes meat red|MB|myoglobin
+Dystrophin|A shock absorber for muscle cells; missing in muscular dystrophy|DMD|dystrophin
+Myostatin|A brake on muscle growth; without it, cattle become “double-muscled”|MSTN|growth/differentiation factor 8;myostatin
+Creatine kinase|Recharges energy in a flash during sprints|CKM|creatine kinase M-type
+Parvalbumin|Grabs calcium so fast muscles can relax quickly|PVALB|parvalbumin alpha;parvalbumin
+Alpha-actinin-3|The “sprinter gene”; many top sprinters carry the working version|ACTN3|alpha-actinin-3
+Ryanodine receptor 1|Releases calcium to start a contraction|RYR1|ryanodine receptor 1
+Calsequestrin|A calcium sponge inside muscle storage tubes|CASQ1|calsequestrin-1
+MyoD|The switch that turns a stem cell into a muscle cell|MYOD1|myoblast determination protein 1
+Myogenin|Helps young muscle cells fuse into fibers|MYOG|myogenin
+Desmin|Holds muscle units in neat rows|DES|desmin
+Caveolin-3|Shapes tiny pockets in the muscle cell membrane|CAV3|caveolin-3
+SERCA1 calcium pump|Pumps calcium away so muscle can relax|ATP2A1|calcium ATPase 1
+Acetylcholine receptor|Receives the “contract!” signal from nerves|CHRNA1|acetylcholine receptor subunit alpha
+Glycogen phosphorylase|Breaks down stored sugar for fuel|PYGM|glycogen phosphorylase muscle
+Lactate dehydrogenase A|Keeps energy flowing when oxygen runs low|LDHA|L-lactate dehydrogenase A
+GLUT4|A sugar door that opens when insulin calls|SLC2A4|glucose transporter member 4
+Beta-enolase|A sugar-burning enzyme in muscle|ENO3|beta-enolase`,
+eye:`Rhodopsin|Catches single particles of light so you can see in the dark|RHO|rhodopsin
+Blue opsin|Senses blue light for color vision|OPN1SW|short-wave-sensitive opsin 1;blue-sensitive opsin
+Red opsin|Senses red light for color vision|OPN1LW|long-wave-sensitive opsin;red-sensitive opsin
+Alpha-crystallin A|Keeps the lens clear and protects other proteins|CRYAA|alpha-crystallin A
+Beta-crystallin B2|A clear building block of the lens|CRYBB2|beta-crystallin B2
+Gamma-crystallin D|One of the most stable proteins in the body; lasts a lifetime|CRYGD|gamma-crystallin D
+PAX6|The master gene for building eyes, from flies to humans|PAX6|paired box protein Pax-6
+RPE65|Recycles the light-catching molecule; target of the first gene therapy for blindness|RPE65|retinoid isomerohydrolase
+Transducin|Passes the light signal along inside rod cells|GNAT1|transducin;G(t) subunit alpha-1
+PDE6 beta|Amplifies the light signal|PDE6B|phosphodiesterase subunit beta rod
+Recoverin|Helps the eye adjust between light and dark|RCVRN|recoverin
+Aquaporin-0|A lens water channel that keeps the lens clear|MIP|lens fiber major intrinsic protein
+ABCA4|Clears used vision chemicals; broken in Stargardt disease|ABCA4|ABCA4
+CRALBP|Carries vitamin A pieces in the vision cycle|RLBP1|retinaldehyde-binding protein 1
+CNG channel|Closes in light to create the eye’s electrical signal|CNGA1|cGMP-gated cation channel alpha-1
+GCAP1|Restarts the rod cell after a flash of light|GUCA1A|guanylyl cyclase-activating protein 1
+Peripherin-2|Shapes the stacked discs inside rods and cones|PRPH2|peripherin-2
+OTX2|Builds the retina and its light-sensing cells|OTX2|homeobox protein OTX2
+Lumican|Keeps the cornea perfectly transparent|LUM|lumican
+Melanopsin|Senses daylight to set your body clock|OPN4|melanopsin`,
+skin:`Keratin 14|Toughens the bottom layer of skin|KRT14|keratin cytoskeletal 14
+Keratin 5|Partners with keratin 14 to make strong fibers|KRT5|keratin cytoskeletal 5
+Keratin 1|Toughens the upper skin layers|KRT1|keratin cytoskeletal 1
+Keratin 10|Partners with keratin 1 in outer skin|KRT10|keratin cytoskeletal 10
+Filaggrin|Bundles keratin and keeps skin moist; full of repeats|FLG|filaggrin
+Loricrin|Glycine-rich armor of the skin’s outer layer|LOR|loricrin
+Involucrin|Builds the tough envelope around dead skin cells|IVL|involucrin
+Collagen I alpha-1|The most common protein in your body; gives skin strength|COL1A1|collagen alpha-1(I) chain
+Tyrosinase|Makes melanin, the pigment of skin and hair|TYR|tyrosinase
+MC1R|The “red hair” receptor that picks which melanin is made|MC1R|melanocyte-stimulating hormone receptor;melanocortin receptor 1
+TYRP1|Helps make dark brown-black melanin|TYRP1|tyrosinase-related protein 1;5,6-dihydroxyindole-2-carboxylic acid oxidase
+Desmoglein 1|Rivets skin cells together|DSG1|desmoglein-1
+Transglutaminase 1|Cross-links proteins into the skin’s tough shell|TGM1|protein-glutamine gamma-glutamyltransferase K
+Aquaporin 3|Moves water and glycerol to keep skin hydrated|AQP3|aquaporin-3
+Beta-defensin 1|A natural antibiotic made by skin|DEFB1|beta-defensin 1
+Cathelicidin|A germ-killing peptide in skin and sweat|CAMP|cathelicidin antimicrobial peptide
+Corneodesmosin|Holds the outermost skin cells together until they flake off|CDSN|corneodesmosin
+Ectodysplasin A|Tells skin where to grow hair, feathers, scales and sweat glands|EDA|ectodysplasin-A
+Fibrillin-1|Builds elastic fibers; altered in Marfan syndrome|FBN1|fibrillin-1
+DHCR7|Makes the skin chemical that sunlight turns into vitamin D|DHCR7|7-dehydrocholesterol reductase`,
+kidney:`Uromodulin|The most common protein in urine; helps prevent infections and stones|UMOD|uromodulin
+Aquaporin 2|A water channel that opens when you need to save water|AQP2|aquaporin-2
+NKCC2|Reabsorbs salt; blocked by “water pill” diuretics|SLC12A1|solute carrier family 12 member 1
+NCC salt transporter|Fine-tunes salt reabsorption|SLC12A3|solute carrier family 12 member 3
+Phosphate transporter NaPi-IIa|Keeps phosphate for bones|SLC34A1|sodium-dependent phosphate transport protein 2A
+SGLT2|Recycles sugar from urine; target of newer diabetes drugs|SLC5A2|sodium/glucose cotransporter 2
+Nephrin|Forms the fine filter that keeps proteins in the blood|NPHS1|nephrin
+Podocin|Holds the kidney filter together|NPHS2|podocin
+Renin|Starts a hormone chain that raises blood pressure|REN|renin
+Erythropoietin (EPO)|Tells bone marrow to make more red blood cells|EPO|erythropoietin
+Megalin|A giant receptor that reclaims proteins from urine|LRP2|low-density lipoprotein receptor-related protein 2
+ROMK potassium channel|Releases potassium into urine|KCNJ1|ATP-sensitive inward rectifier potassium channel 1
+Polycystin-1|Senses fluid flow; broken in polycystic kidney disease|PKD1|polycystin-1
+Polycystin-2|Partner channel of polycystin-1|PKD2|polycystin-2
+ENaC alpha|A sodium channel controlled by the hormone aldosterone|SCNN1A|amiloride-sensitive sodium channel subunit alpha
+Carbonic anhydrase 2|Balances the acidity of blood and urine|CA2|carbonic anhydrase 2
+Calbindin|Shuttles calcium across kidney cells|CALB1|calbindin
+KIM-1|Appears when kidney cells are injured|HAVCR1|hepatitis A virus cellular receptor 1
+CYP27B1|Switches vitamin D into its active form|CYP27B1|25-hydroxyvitamin D-1 alpha hydroxylase
+OAT1|Pumps drugs and toxins into urine|SLC22A6|solute carrier family 22 member 6`,
+hemolymph:`Hexamerin|A storage protein that fuels molting and metamorphosis||hexamerin;larval serum protein;arylphorin
+Apolipophorin|The shuttle that carries fat to flight muscles||apolipophorins;apolipophorin
+Apolipophorin-III|Wraps fat particles during long flights||apolipophorin-III;apolipophorin III
+Prophenoloxidase|Darkens and seals wounds and traps invaders|PPO1|prophenoloxidase;phenoloxidase
+Defensin|A small natural antibiotic|Def|defensin
+Lysozyme|Cuts bacterial cell walls||lysozyme
+Transferrin|Hides iron from invading microbes|Tsf1|transferrin
+Ferritin|A hollow cage that stores iron|Fer1HCH|ferritin
+Hemolectin|A sticky protein that helps insect blood clot|Hml|hemolectin;hemocytin
+Peptidoglycan recognition protein|Spots bacteria by their cell walls|PGRP-SA|peptidoglycan recognition protein;peptidoglycan-recognition protein
+Glucan-binding protein|Detects fungi and raises the alarm|GNBP1|beta-1,3-glucan-binding protein;gram-negative bacteria-binding protein
+Juvenile hormone-binding protein|Carries the “stay young” hormone around the body||juvenile hormone-binding protein;juvenile hormone binding protein
+Trehalase|Splits trehalose, the main sugar in insect blood|Treh|trehalase
+Serpin|Keeps immune enzymes from running out of control||serpin
+Spätzle|The signal that switches on the Toll immune pathway|spz|spaetzle;spatzle
+Insulin-like peptide|The insect version of insulin|Ilp2|insulin-like peptide
+Adipokinetic hormone|The insect “glucagon” that releases fuel for flight|Akh|adipokinetic hormone
+Thioester-containing protein|Tags germs for destruction|Tep2|thioester-containing protein
+Superoxide dismutase|Neutralizes harmful oxygen radicals|Sod1|superoxide dismutase
+Clip-domain serine protease|A link in the immune alarm chain||clip-domain serine protease;CLIP domain-containing serine protease`,
+ibrain:`Pigment-dispersing factor|The signal that ticks the insect’s daily clock|Pdf|pigment-dispersing factor;pigment-dispersing hormone
+Period|A core gear of the circadian clock (2017 Nobel Prize)|per|period circadian protein;protein period
+Timeless|Partners with Period to keep time|tim|protein timeless;timeless
+Cryptochrome|A blue-light sensor that resets the clock|cry|cryptochrome
+Octopamine receptor|Receives octopamine, the insect “adrenaline”|Oamb|octopamine receptor
+Acetylcholinesterase|Clears nerve signals; the target of many insecticides|Ace|acetylcholinesterase
+Nicotinic receptor alpha|Receives the nerve signal acetylcholine|nAChRalpha1|acetylcholine receptor subunit alpha
+Dopamine receptor|Helps insects learn what is rewarding|Dop1R1|dopamine receptor
+Synaptotagmin|The calcium trigger for releasing neurotransmitters|Syt1|synaptotagmin
+Synapsin|Holds neurotransmitter bubbles in reserve|Syn|synapsin
+Neuropeptide F|An insect hunger signal|NPF|neuropeptide F
+Corazonin|A hormone linked to the color change of swarming locusts|Crz|corazonin
+Serotonin receptor|Serotonin helps flip locusts from loners to swarmers|5-HT2A|5-hydroxytryptamine receptor
+Foraging kinase (PKG)|The “foraging” gene: decides between rovers and sitters|for|cGMP-dependent protein kinase
+Allatostatin|Turns down juvenile hormone production|AstA|allatostatin
+Tachykinin|A neuropeptide that shapes behavior and smell|Tk|tachykinin
+ELAV|A protein that marks nerve cells|elav|ELAV;embryonic lethal abnormal vision
+Voltage-gated sodium channel|Fires nerve signals; target of pyrethroid sprays|para|sodium channel protein para;voltage-gated sodium channel
+GABA receptor (Rdl)|A calming receptor targeted by some insecticides|Rdl|gamma-aminobutyric acid receptor
+Glutamate receptor|An excitatory signal receiver|GluRIIA|glutamate receptor ionotropic`,
+flight:`Muscle actin|The thin filament pulled during each wingbeat|Act88F|actin muscle;actin
+Myosin heavy chain|The motor protein of flight muscle|Mhc|myosin heavy chain muscle;myosin heavy chain
+Flightin|Stiffens filaments so wings can beat hundreds of times a second|fln|flightin
+Arginine kinase|The insect energy battery for quick bursts|ArgK|arginine kinase
+Troponin C|The calcium switch of flight muscle|TpnC41C|troponin C
+Troponin I|The brake on contraction|wupA|troponin I
+Tropomyosin|Gates where motors can grab actin|Tm1|tropomyosin
+Projectin|A giant elastic protein in flight muscle|bt|projectin;twitchin
+Paramyosin|The core of thick filaments|Prm|paramyosin
+Glycerol-3-phosphate dehydrogenase|Feeds fuel into the muscle’s power plant|Gpdh1|glycerol-3-phosphate dehydrogenase
+Resilin|The bounciest protein known; powers jumps and wingbeats|resilin|resilin;pro-resilin
+Myosin light chain|Tunes the muscle motor|Mlc2|myosin light chain
+SERCA calcium pump|Pumps calcium away between wingbeats|SERCA|calcium-transporting ATPase sarcoplasmic;calcium ATPase sarcoplasmic
+Ryanodine receptor|Releases calcium; target of diamide insecticides|RyR|ryanodine receptor
+Alpha-actinin|Anchors actin filaments at each Z-line|Actn|alpha-actinin
+Sallimus (insect titin)|A huge spring that keeps muscle in register|sls|sallimus;titin;kettin
+ATP synthase alpha|Part of the turbine that makes ATP|blw|ATP synthase subunit alpha
+Cytochrome c|Passes electrons in the power plant; great for comparing species|Cyt-c-p|cytochrome c|oxidase,reductase,peroxidase,lyase
+Muscle LIM protein|Helps muscle sense stretch|Mlp60A|muscle LIM protein
+Glycogen phosphorylase|Releases stored sugar for flight|GlyP|glycogen phosphorylase`,
+gut:`Trypsin|Chops up proteins in food|alphaTry|trypsin
+Chymotrypsin|A partner protein-cutter||chymotrypsin
+Alpha-amylase|Breaks down starch from plants|Amy-p|alpha-amylase
+Lipase|Digests fats|Lip3|lipase
+Aminopeptidase N|Digests proteins; also a doorway for the Bt insecticide toxin||aminopeptidase N
+Peritrophin|Builds the protective mesh lining the gut||peritrophin
+Chitinase|Cuts chitin, the stuff of insect armor|Cht2|chitinase
+Beta-glucosidase|Unlocks sugars from plant compounds||beta-glucosidase
+Endoglucanase (cellulase)|Helps break down tough plant cellulose||endoglucanase;cellulase
+Alpha-glucosidase|Digests sugars such as maltose|Mal-A1|alpha-glucosidase;maltase
+Carboxypeptidase A|Trims amino acids off the ends of proteins||carboxypeptidase A
+Glutathione S-transferase|Detoxifies plant poisons and pesticides|GstD1|glutathione S-transferase
+Cytochrome P450 6|Breaks down insecticides; key to pesticide resistance|Cyp6g1|cytochrome P450 6
+Carboxylesterase|Another detox enzyme||carboxylesterase
+Dual oxidase|Makes bleach-like molecules to fight gut germs|Duox|dual oxidase
+Alkaline phosphatase|Helps absorb nutrients|Aph-4|alkaline phosphatase
+Aquaporin|A water channel for absorbing water|Drip|aquaporin
+Neprilysin|Cuts up peptide signals|Nep2|neprilysin
+Trehalose transporter|Moves the insect blood sugar into cells|Tret1-1|facilitated trehalose transporter
+Cadherin|A gut protein used by Bt toxin as a docking site||cadherin`,
+fatbody:`Vitellogenin|Egg-yolk protein; in honeybees it also helps workers live longer|Yp1|vitellogenin;yolk protein
+Fatty acid synthase|Turns sugar into stored fat|FASN1|fatty acid synthase
+Glycogen synthase|Stores sugar as glycogen|GlyS|glycogen synthase
+Trehalose-6-phosphate synthase|Makes trehalose, the insect blood sugar|Tps1|trehalose-6-phosphate synthase;trehalose-phosphate synthase
+Perilipin (lipid storage droplet)|Coats fat droplets and controls their use|Lsd-1|lipid storage droplet;perilipin
+Brummer lipase|Releases stored fat when food is scarce|bmm|brummer;triacylglycerol lipase
+Adipokinetic hormone receptor|Hears the “release fuel” signal|AkhR|adipokinetic hormone receptor
+Insulin receptor|Senses insect insulin to store nutrients|InR|insulin receptor
+TOR kinase|A nutrient sensor that controls growth|Tor|mTOR;target of rapamycin
+JH epoxide hydrolase|Breaks down juvenile hormone|Jheh1|juvenile hormone epoxide hydrolase
+JH esterase|Clears juvenile hormone before metamorphosis|Jhe|juvenile hormone esterase
+Ecdysone receptor|Receives the molting hormone|EcR|ecdysone receptor
+Methoprene-tolerant|The receptor for juvenile hormone|Met|methoprene-tolerant
+Catalase|Breaks down hydrogen peroxide|Cat|catalase
+Takeout|Links feeding to the daily clock|to|takeout
+Acetyl-CoA carboxylase|First step in making fat|ACC|acetyl-CoA carboxylase
+PEPCK|Makes new sugar during fasting|Pepck|phosphoenolpyruvate carboxykinase
+Urate oxidase|Processes uric acid, the insect’s stored waste|Uro|urate oxidase;uricase
+Xanthine dehydrogenase|Makes uric acid for safe waste storage|ry|xanthine dehydrogenase
+Toll receptor|Switches on immune defenses in the fat body|Tl|protein toll`,
+ieye:`Long-wavelength opsin|The main green-light sensor of the compound eye|ninaE|long-wavelength opsin;opsin Rh1;rhodopsin
+UV opsin|Lets insects see ultraviolet patterns on flowers|Rh3|ultraviolet-sensitive opsin;UV opsin;opsin ultraviolet-sensitive
+Blue opsin|Senses blue light|Rh5|blue-sensitive opsin;opsin blue-sensitive
+Arrestin|Switches off the light signal|Arr2|arrestin
+TRP channel|The first ion channel ever discovered in vision|trp|transient receptor potential
+Phospholipase C (norpA)|Amplifies the light signal|norpA|phospholipase C;1-phosphatidylinositol 4,5-bisphosphate phosphodiesterase
+Eyes absent|Part of the gene team that builds eyes|eya|eyes absent
+Eyeless (Pax6)|The insect version of the master eye gene; compare it with human PAX6|ey|eyeless;paired box protein Pax-6
+Sine oculis|Another eye-building gene|so|sine oculis;homeobox protein SIX1
+Dachshund|Helps shape the eye and legs|dac|dachshund
+Vermilion|Makes eye pigment; the gene behind bright red fly eyes|v|tryptophan 2,3-dioxygenase
+Cinnabar|Another eye-pigment enzyme|cn|kynurenine 3-monooxygenase
+Calmodulin|A calcium messenger found in nearly every animal|Cam|calmodulin
+Gq alpha|Relays the light signal from opsin|Galphaq|G(q) subunit alpha
+Rhodopsin kinase|Tags used opsin so it can be switched off|Gprk1|G protein-coupled receptor kinase 1;rhodopsin kinase
+Chaoptin|Holds the light-sensing membranes in place|chp|chaoptin
+Prominin|Shapes the light-sensing membranes|prom|prominin
+Atonal|Picks which cells become the first eye cells|ato|atonal
+Hedgehog|A signal that sweeps across the eye as it forms|hh|protein hedgehog;hedgehog
+Sevenless|Tells one special cell to become a UV sensor|sev|sevenless`,
+leaf:`RuBisCO large subunit|Captures carbon dioxide; the most abundant protein on Earth|rbcL|ribulose-1,5-bisphosphate carboxylase/oxygenase large;ribulose bisphosphate carboxylase large
+RuBisCO small subunit|Helps RuBisCO work faster|RBCS1A|ribulose bisphosphate carboxylase small;ribulose-1,5-bisphosphate carboxylase/oxygenase small
+RuBisCO activase|Keeps RuBisCO switched on in sunlight|RCA|activase
+Photosystem II D1|The heart of the water-splitting machine that releases oxygen|psbA|photosystem II protein D1
+Light-harvesting protein|An antenna that collects sunlight|LHCB1|chlorophyll a-b binding protein
+Plastocyanin|A copper protein that carries electrons in photosynthesis|PETE1|plastocyanin
+Ferredoxin|Delivers energized electrons|FD2|ferredoxin|reductase,oxidoreductase,dependent
+Chloroplast ATP synthase beta|Part of the turbine that makes ATP from sunlight|atpB|ATP synthase CF1 beta;ATP synthase subunit beta chloroplastic
+Cytochrome b6|An electron relay between the two photosystems|petB|cytochrome b6
+Carbonic anhydrase|Speeds up carbon dioxide capture|BCA1|carbonic anhydrase
+PEP carboxylase|Stores CO2 at night in CAM plants like aloe, and in C4 plants like corn|PPC1|phosphoenolpyruvate carboxylase
+Phototropin|Lets the plant bend toward light|PHOT1|phototropin
+Phytochrome B|A red-light sensor that tells the plant it is in shade|PHYB|phytochrome B;phytochrome
+Protochlorophyllide reductase|Makes chlorophyll when light shines|PORA|protochlorophyllide reductase
+Catalase|Breaks down hydrogen peroxide|CAT2|catalase
+Phosphoribulokinase|Recharges the CO2-catching molecule|PRK|phosphoribulokinase
+SLAC1 anion channel|Closes leaf pores during drought|SLAC1|slow anion channel
+ABA receptor|Senses the drought hormone ABA|PYL4|abscisic acid receptor
+Aquaporin PIP|A water channel in leaf cell membranes|PIP2A|plasma membrane intrinsic protein;aquaporin PIP
+Maturase K|Helps edit chloroplast genes; used as a DNA barcode for plants|matK|maturase K`,
+root:`Nitrate transporter|Pulls nitrogen from the soil|NRT1.1|nitrate transporter
+Ammonium transporter|Takes up ammonium nitrogen|AMT1-1|ammonium transporter
+Phosphate transporter|Takes up phosphate for DNA and energy|PHT1-1|phosphate transporter
+Iron transporter IRT1|Absorbs iron from soil|IRT1|iron-regulated transporter;Fe(2+) transport protein
+Potassium transporter|Takes up potassium|HAK5|potassium transporter
+Root proton pump|Powers nutrient uptake|AHA2|plasma membrane ATPase
+Auxin efflux carrier (PIN)|Directs the hormone auxin to steer roots|PIN2|auxin efflux carrier
+Auxin influx carrier (AUX1)|Pulls auxin into cells|AUX1|auxin transporter;auxin influx carrier
+Expansin|Loosens cell walls so roots can grow|EXPA7|expansin
+Nitrate reductase|Turns nitrate into usable nitrogen|NIA2|nitrate reductase
+Glutamine synthetase|Builds amino acids from ammonium|GLN1;1|glutamine synthetase
+Plant hemoglobin|Yes, plants have hemoglobin; it helps roots survive flooding|GLB1|non-symbiotic hemoglobin;hemoglobin;leghemoglobin
+Casparian strip protein|Seals root walls so the plant controls what enters|CASP1|casparian strip membrane protein
+Scarecrow|Organizes the layers of the root|SCR|scarecrow
+Short-root|Partners with Scarecrow to pattern the root|SHR|short-root
+Peroxidase|Builds and repairs root cell walls|PER64|peroxidase
+Metallothionein|Soaks up toxic metals from soil|MT2A|metallothionein
+Dehydrin|Protects cells from drought and cold|ERD10|dehydrin
+Pathogenesis-related protein 1|A defense protein against root diseases|PR1|pathogenesis-related protein 1
+Chitinase|Breaks down the walls of attacking fungi|CHI-B|chitinase`,
+stem:`Cellulose synthase|Spins cellulose, the main material of plant walls|CESA1|cellulose synthase
+Cinnamyl alcohol dehydrogenase|Makes lignin, the glue of wood|CAD5|cinnamyl alcohol dehydrogenase
+Phenylalanine ammonia-lyase|The first step to lignin and many plant chemicals|PAL1|phenylalanine ammonia-lyase
+Caffeic acid O-methyltransferase|Shapes the type of lignin in wood|COMT|caffeic acid 3-O-methyltransferase;caffeic acid O-methyltransferase
+Laccase|Links lignin pieces together|LAC17|laccase
+XTH wall remodeler|Cuts and rejoins wall fibers so stems can grow|XTH|xyloglucan endotransglucosylase
+Sucrose transporter|Loads sugar into the plant’s veins|SUC2|sucrose transporter;sucrose transport protein
+Sucrose synthase|Breaks down sugar to build new cells|SUS1|sucrose synthase
+Phloem protein 2|Seals damaged sap tubes|PP2-A1|phloem protein 2
+Gibberellin 20-oxidase|Makes the hormone for tall stems; the “Green Revolution” gene in rice|GA20OX1|gibberellin 20 oxidase;gibberellin 20-oxidase
+DELLA protein|A growth brake that dwarf wheat varieties rely on|RGA1|DELLA protein
+Brassinosteroid receptor|Hears the growth hormone brassinosteroid|BRI1|brassinosteroid insensitive 1
+Pectin methylesterase|Adjusts how stiff cell walls are|PME3|pectinesterase
+Alpha-tubulin|Builds the tracks that guide wall building|TUA1|tubulin alpha
+Actin|Moves materials around inside cells|ACT2|actin|related,binding,depolymerizing,interacting
+Callose synthase|Plugs sap tubes and wounds|GSL7|callose synthase
+Arabinogalactan protein|Adds strength and flexibility to stems|FLA11|fasciclin-like arabinogalactan protein
+Tonoplast aquaporin|A water channel in the cell’s storage bag|TIP1-1|tonoplast intrinsic protein
+UDP-glucose pyrophosphorylase|Makes the building blocks for cellulose|UGP1|glucose-1-phosphate uridylyltransferase
+Carotenoid cleavage dioxygenase|Makes the hormone that controls branching|CCD7|carotenoid cleavage dioxygenase`,
+flower:`Florigen (FT)|The long-sought signal that tells plants to flower|FT|FLOWERING LOCUS T
+CONSTANS|Measures day length to decide when to flower|CO|CONSTANS
+APETALA1|Tells the plant to make flowers instead of leaves|AP1|APETALA 1;MADS-box protein AP1
+AGAMOUS|Builds stamens and carpels|AG|AGAMOUS
+LEAFY|A master switch for flower formation|LFY|LEAFY;floricaula
+SEPALLATA|Glues the flower-building proteins together|SEP3|SEPALLATA
+PISTILLATA|Helps make petals and stamens|PI|PISTILLATA
+Chalcone synthase|The first step to red, purple and blue flower colors|CHS|chalcone synthase
+Dihydroflavonol reductase|Steers which color a flower becomes|DFR|dihydroflavonol 4-reductase;dihydroflavonol-4-reductase
+Anthocyanidin synthase|Makes anthocyanin pigments|LDOX|anthocyanidin synthase;leucoanthocyanidin dioxygenase
+Terpene synthase|Makes flower scents|TPS14|terpene synthase
+Profilin|A small pollen protein behind many allergies|PRF4|profilin
+Polygalacturonase|Helps pollen tubes grow and fruit soften|QRT2|polygalacturonase
+Cryptochrome|A blue-light sensor that helps time flowering|CRY2|cryptochrome
+FLOWERING LOCUS C|Remembers winter so flowers wait for spring|FLC|FLOWERING LOCUS C
+SWEET sugar transporter|Releases sugar into nectar|SWEET9|bidirectional sugar transporter SWEET
+Phytochrome A|A far-red light sensor that helps time flowering|PHYA|phytochrome A
+Phytoene synthase|The first step to yellow and orange pigments|PSY|phytoene synthase
+Lipoxygenase|Makes scent and defense signals|LOX2|lipoxygenase
+Pollen Ole e 1-like protein|A pollen protein, famous as the olive-pollen allergen||pollen Ole e 1`,
+seed:`Legumin (11S globulin)|A main seed storage protein; food for the seedling|CRA1|legumin;11S globulin;glutelin;cruciferin
+Vicilin (7S globulin)|Another major seed storage protein||vicilin;7S globulin
+Oleosin|Wraps the oil droplets in seeds|OLEO1|oleosin
+LEA protein|Protects the seed when it dries out|EM1|late embryogenesis abundant
+Alpha-amylase|Breaks starch into sugar when the seed sprouts|AMY1|alpha-amylase
+Beta-amylase|Another starch-to-sugar enzyme|BAM5|beta-amylase
+Prolamin|Storage protein of grains; the gluten family||prolamin;zein;gliadin;glutenin
+Granule-bound starch synthase|Makes amylose; a broken copy gives sticky rice|GBSS1|granule-bound starch synthase
+Starch branching enzyme|Branches starch; Mendel’s wrinkled peas lacked it|SBE2.2|starch branching enzyme;1,4-alpha-glucan-branching enzyme
+ABI3|Keeps the seed in its dormant, dried state|ABI3|ABI3;ABSCISIC ACID-INSENSITIVE 3
+DOG1|Decides how long a seed waits before sprouting|DOG1|delay of germination
+Gibberellin 3-oxidase|Makes the hormone that wakes the seed|GA3OX1|gibberellin 3-beta-dioxygenase
+Germin|A sturdy enzyme found in germinating grains|GLP1|germin
+Lipid transfer protein|Moves fats; a common food allergen|LTP1|non-specific lipid-transfer protein
+Trypsin inhibitor|Defends seeds from hungry insects||trypsin inhibitor
+Small heat shock protein|Protects seed proteins from damage|HSP17.4|small heat shock protein
+Isocitrate lyase|Turns stored fat into sugar for the sprout|ICL|isocitrate lyase
+Malate synthase|A partner in turning fat into sugar|MLS|malate synthase
+Purple acid phosphatase|Frees phosphate from storage|PAP15|purple acid phosphatase;phytase
+Cysteine protease|Digests storage proteins during sprouting|RD21A|cysteine proteinase;cysteine protease`
+};
+const plist={};
+for(const k in PROT) plist[k]=PROT[k].trim().split('\n').map(l=>{const [name,desc,g='',kw='',ex='']=l.split('|');
+  const sp=s=>s?s.split(/[;,]/).map(x=>x.trim()).filter(Boolean):[];
+  return {key:k,name:name.trim(),desc:desc.trim(),genes:g.split(',').map(x=>x.trim()).filter(Boolean),kw:kw.split(';').map(x=>x.trim()).filter(Boolean),ex:sp(ex)}});
+
+/* ---------------- music constants ---------------- */
+const KD='IVLFCMAGTSWYPHEQDNKR'; // Kyte–Doolittle order: most hydrophobic (low) → most hydrophilic (high)
+const AANAME={I:'Isoleucine',V:'Valine',L:'Leucine',F:'Phenylalanine',C:'Cysteine',M:'Methionine',A:'Alanine',G:'Glycine',T:'Threonine',S:'Serine',W:'Tryptophan',Y:'Tyrosine',P:'Proline',H:'Histidine',E:'Glutamate',Q:'Glutamine',D:'Aspartate',N:'Asparagine',K:'Lysine',R:'Arginine'};
+const SCALES={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],dorian:[0,2,3,5,7,9,10]};
+const CHORDS={major:[0,3,4,5,1],minor:[0,5,3,6,2,4],dorian:[0,3,6,1,2]};
+const ROOT=62; // D4
+const NN=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'];
+const noteName=m=>NN[m%12]+(Math.floor(m/12)-1);
+const pitchOf=(aa,mood)=>{const i=KD.indexOf(aa),s=SCALES[mood];return ROOT+12*Math.floor(i/7)+s[i%7]};
+const STOPS=[[233,162,59],[229,96,63],[196,64,120],[61,111,194]];
+const AACOL={};
+KD.split('').forEach((a,i)=>{const t=i/19*(STOPS.length-1),k=Math.min(STOPS.length-2,Math.floor(t)),f=t-k;const c=STOPS[k].map((v,j)=>Math.round(v+(STOPS[k+1][j]-v)*f));AACOL[a]=`rgb(${c})`});
+
+/* ---------------- state ---------------- */
+const S={sp:null,organ:null,page:0,prot:null,cur:null,A:null,B:null,comp:null,kind:null,inst:'violin',mood:'major',acc:true,len:'2min',filter:'all',duet:null};
+try{const st=JSON.parse(localStorage.getItem('aminoaria')||'{}');['inst','mood','len'].forEach(k=>{if(st[k])S[k]=st[k]});if(st.acc===false)S.acc=false;(st.custom||[]).forEach(c=>SPECIES.push(c))}catch(e){}
+const go=id=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
+const save=()=>{try{localStorage.setItem('aminoaria',JSON.stringify({inst:S.inst,mood:S.mood,len:S.len,acc:S.acc,custom:SPECIES.filter(s=>s.custom)}))}catch(e){}};
+
+/* ---------------- NCBI ---------------- */
+const EU='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/';
+const NCBI_EMAIL=''; // NCBI asks published tools to send a contact email: put yours here before publishing
+let lastCall=0;
+async function eu(tool,params){
+  const w=lastCall+380-Date.now(); if(w>0) await sleep(w); lastCall=Date.now();
+  const r=await fetch(EU+tool+'?'+new URLSearchParams({...params,tool:'aminoaria',...(NCBI_EMAIL?{email:NCBI_EMAIL}:{})}));
+  if(!r.ok) throw new Error('NCBI answered '+r.status);
+  return tool==='efetch.fcgi'?r.text():r.json();
+}
+const qt=s=>'"'+String(s).replace(/"/g,'')+'"';
+function queries(sp,p){
+  const orgs=[sp.sci,...(sp.fb||[])];
+  const useG=p.genes.length&&(VERT.has(sp.grp)||sp.model);
+  const gq=useG?'('+p.genes.map(g=>qt(g)+'[gene]').join(' OR ')+')':null;
+  const tq=p.kw.length?'('+p.kw.map(k=>'('+k.split(/\s+/).map(w=>qt(w)+'[title]').join(' AND ')+')').join(' OR ')+')':null;
+  const ex=p.ex.map(w=>' NOT '+qt(w)+'[title]').join('')+' NOT partial[title]';
+  const out=[];
+  orgs.forEach((o,i)=>{const oq=qt(o)+'[organism]';
+    if(gq) out.push({term:`${gq} AND ${oq} AND refseq[filter]${ex}`,org:o,fb:i>0});
+    if(tq) out.push({term:`${tq} AND ${oq} AND refseq[filter]${ex}`,org:o,fb:i>0});
+    if(gq) out.push({term:`${gq} AND ${oq}${ex}`,org:o,fb:i>0});
+    if(tq) out.push({term:`${tq} AND ${oq}${ex}`,org:o,fb:i>0});
+  });
+  return out;
+}
+function cleanSeq(t){return t.split('\n').filter(l=>!l.startsWith('>')).join('').toUpperCase().replace(/U/g,'C').replace(/O/g,'K').replace(/B/g,'D').replace(/Z/g,'E').replace(/J/g,'L').replace(/[^ACDEFGHIKLMNPQRSTVWY]/g,'')}
+async function ncbiFind(sp,p,say){
+  for(const q of queries(sp,p)){
+    say(`Searching NCBI Protein for ${p.name} in ${q.org}…`);
+    const s=await eu('esearch.fcgi',{db:'protein',term:q.term,retmode:'json',retmax:'12'});
+    const ids=s?.esearchresult?.idlist||[]; if(!ids.length) continue;
+    const sm=await eu('esummary.fcgi',{db:'protein',id:ids.join(','),retmode:'json'});
+    const res=sm.result||{}; let best=null,bs=-1e9;
+    (res.uids||[]).forEach((u,i)=>{const c=res[u]; if(!c||!c.title) return; const acc=c.accessionversion||c.caption||'';
+      let sc=-i*0.25; if(/partial|fragment|LOW QUALITY|uncharacterized|hypothetical/i.test(c.title)) sc-=20; if((c.slen||0)<20) sc-=30;
+      if(/^NP_/.test(acc)) sc+=3; else if(/^XP_/.test(acc)) sc+=1.5;
+      if(/isoform/i.test(c.title)) sc+=/isoform (1|a|A|X1|alpha)\b/.test(c.title)?1:-1.5;
+      if(sc>bs){bs=sc;best={...c,acc}}});
+    if(!best||bs<-15) continue;
+    say(`Downloading ${best.acc} from NCBI…`);
+    const seq=cleanSeq(await eu('efetch.fcgi',{db:'protein',id:best.acc,rettype:'fasta',retmode:'text'}));
+    if(seq.length<10) continue;
+    const om=best.title.match(/\[([^\]]+)\]\s*$/);
+    return {seq,acc:best.acc,title:best.title.replace(/\s*\[[^\]]+\]\s*$/,''),organism:best.organism||(om?om[1]:q.org),fb:q.fb,src:'NCBI'};
+  }
+  return null;
+}
+async function uniprotFind(sp,p,say){
+  const orgs=[sp.sci,...(sp.fb||[])], useG=p.genes.length&&(VERT.has(sp.grp)||sp.model);
+  for(const [i,o] of orgs.entries()){
+    const parts=[]; if(useG) parts.push('('+p.genes.map(g=>'gene_exact:'+qt(g)).join(' OR ')+')'); if(p.kw.length) parts.push('('+p.kw.map(k=>'protein_name:'+qt(k)).join(' OR ')+')');
+    for(const part of parts){
+      say(`Trying UniProt for ${p.name} in ${o}…`);
+      const r=await fetch('https://rest.uniprot.org/uniprotkb/search?'+new URLSearchParams({query:`${part} AND organism_name:${qt(o)} AND fragment:false`,fields:'accession,protein_name,organism_name,length,sequence',format:'json',size:'6'}));
+      if(!r.ok) continue; const j=await r.json(); const L=(j.results||[]).sort((a,b)=>/unreviewed/i.test(a.entryType)-/unreviewed/i.test(b.entryType));
+      const h=L.find(x=>x.sequence&&x.sequence.value&&x.sequence.value.length>=10); if(!h) continue;
+      const pd=h.proteinDescription||{}, nm=pd.recommendedName?.fullName?.value||pd.submissionNames?.[0]?.fullName?.value||p.name;
+      return {seq:cleanSeq(h.sequence.value),acc:h.primaryAccession,title:nm,organism:h.organism?.scientificName||o,fb:i>0,src:'UniProt'};
+    }
+  }
+  return null;
+}
+async function fetchProtein(sp,p,say){
+  try{const r=await ncbiFind(sp,p,say); return r?{r}:{none:true}}
+  catch(e){
+    try{const r=await uniprotFind(sp,p,say); if(r) return {r,note:'NCBI could not be reached from this page, so this sequence came from UniProt, which mirrors the same records.'}}catch(e2){}
+    return {err:e};
+  }
+}
+const ncbiLink=(sp,p)=>'https://www.ncbi.nlm.nih.gov/protein/?term='+encodeURIComponent(queries(sp,p)[0]?.term||p.name);
+
+/* ---------------- composition ---------------- */
+function plan(n,len){
+  if(len==='full') return {use:n,passes:1,e:Math.min(0.6,Math.max(0.12,120/n))};
+  if(n*0.2>120) return {use:600,passes:1,e:0.2};
+  if(n*0.6<120){const passes=Math.ceil(120/(n*0.6));return {use:n,passes,e:120/(n*passes)}}
+  return {use:n,passes:1,e:120/n};
+}
+function voice(str,mood,off,inst,lane){
+  const out=[];let i=0;
+  while(i<str.length){const c=str[i];let j=i+1;while(j<str.length&&str[j]===c)j++;
+    if(c!=='-'){const s=off+i;out.push({s,d:j-i,m:pitchOf(c,mood),aa:c,col:i,v:78+(s%8===0?14:s%4===0?7:0)+(j-i>1?4:0),inst,lane})}
+    i=j}
+  return out;
+}
+function harmonize(notes,total,mood,harpFrom){
+  const sc=SCALES[mood],degs=CHORDS[mood],bars=Math.ceil(total/8),W=Array.from({length:bars},()=>new Float32Array(12));
+  for(const n of notes) for(let t=n.s;t<n.s+n.d&&t<total;t++) W[Math.floor(t/8)][(n.m-ROOT+120)%12]+=(t===n.s?1.5:1)*(t%8===0?1.3:1);
+  const pcs=d=>[sc[d%7],sc[(d+2)%7],sc[(d+4)%7]];
+  let prev=degs[0],same=0;const harp=[],cello=[];
+  for(let b=0;b<bars;b++){
+    let best=prev,bs=-1e9,sum=W[b].reduce((a,x)=>a+x,0);
+    if(sum>0) for(const d of degs){const c=pcs(d);let s=0;for(let pc=0;pc<12;pc++){const w=W[b][pc];if(!w)continue;s+=c.includes(pc)?w*(pc===c[0]?1.4:1):-0.6*w}
+      if(d===degs[0])s+=0.4+(b%8===0?1.2:0);if(d===prev)s-=0.5*same;if(s>bs){bs=s;best=d}}
+    if(b===bars-1) best=degs[0];
+    same=best===prev?same+1:0;prev=best;
+    const c=pcs(best),r=c[0],th=(c[1]-r+12)%12,fi=(c[2]-r+12)%12,s0=b*8,len=Math.min(8,total-s0);
+    cello.push({s:s0,d:len,m:38+r,v:56,inst:'cello'});
+    if(s0>=harpFrom){const base=50+r,tones=[base,base+fi,base+12,base+12+th],pat=[0,1,2,3,2,1,2,1];
+      for(let k=0;k<len;k++) harp.push({s:s0+k,d:1,m:tones[pat[k]],v:k===0?58:46,inst:'harp'})}
+  }
+  return {harp,cello};
+}
+function composeSolo(seq,o){
+  const p=plan(seq.length,o.len),str=seq.slice(0,p.use),bpm=Math.round(30/p.e),e=30/bpm;
+  const mel=[];let t=0;const starts=[];
+  for(let k=0;k<p.passes;k++){starts.push(t);mel.push(...voice(str,o.mood,t,o.inst,0));t+=str.length+(k<p.passes-1?4:0)}
+  const total=t,acc=o.acc?harmonize(mel,total,o.mood,p.passes>1?starts[1]:32):{harp:[],cello:[]};
+  let run={n:0};for(let i=0,j;i<str.length;i=j){j=i+1;while(j<str.length&&str[j]===str[i])j++;if(j-i>run.n)run={n:j-i,aa:str[i],at:i+1}}
+  return {kind:'solo',bpm,e,total,lanes:1,mel,harp:acc.harp,cello:acc.cello,used:str.length,full:seq.length,passes:p.passes,starts,run,str};
+}
+function align(a,b){
+  const grp=c=>'ILMV'.includes(c)?1:'FWY'.includes(c)?2:'KRH'.includes(c)?3:'DE'.includes(c)?4:'NQ'.includes(c)?5:'ST'.includes(c)?6:0;
+  const n=a.length,m=b.length,G=-4,H=new Int32Array((n+1)*(m+1)),T=new Uint8Array((n+1)*(m+1)),ix=(i,j)=>i*(m+1)+j;
+  for(let i=1;i<=n;i++){H[ix(i,0)]=i*G;T[ix(i,0)]=1}for(let j=1;j<=m;j++){H[ix(0,j)]=j*G;T[ix(0,j)]=2}
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const x=a[i-1],y=b[j-1],sc=x===y?5:(grp(x)&&grp(x)===grp(y))?1:-2;
+    const d=H[ix(i-1,j-1)]+sc,u=H[ix(i-1,j)]+G,l=H[ix(i,j-1)]+G;
+    if(d>=u&&d>=l){H[ix(i,j)]=d;T[ix(i,j)]=0}else if(u>=l){H[ix(i,j)]=u;T[ix(i,j)]=1}else{H[ix(i,j)]=l;T[ix(i,j)]=2}}
+  let i=n,j=m,A=[],B=[];while(i>0||j>0){const t=T[ix(i,j)];if(i>0&&j>0&&t===0){A.push(a[--i]);B.push(b[--j])}else if(i>0&&(j===0||t===1)){A.push(a[--i]);B.push('-')}else{A.push('-');B.push(b[--j])}}
+  A=A.reverse().join('');B=B.reverse().join('');
+  let id=0,sim=0;const mk=[];for(let k=0;k<A.length;k++){if(A[k]!=='-'&&A[k]===B[k]){id++;mk.push('|')}else if(A[k]!=='-'&&B[k]!=='-'&&grp(A[k])&&grp(A[k])===grp(B[k])){sim++;mk.push(':')}else mk.push(' ')}
+  return {A,B,mk:mk.join(''),id,sim,pct:Math.round(100*id/Math.min(n,m))};
+}
+function composeDuet(a,b,o){
+  const cap=o.len==='full'?1500:600, al=align(a.seq.slice(0,cap),b.seq.slice(0,cap));
+  const p=plan(al.A.length,o.len),A=al.A.slice(0,p.use),B=al.B.slice(0,p.use),bpm=Math.round(30/p.e),e=30/bpm;
+  const mel=[];let t=0;const starts=[];
+  for(let k=0;k<p.passes;k++){starts.push(t);mel.push(...voice(A,o.mood,t,'violin',0),...voice(B,o.mood,t,'flute',1));t+=A.length+(k<p.passes-1?4:0)}
+  const total=t,acc=o.acc?harmonize(mel,total,o.mood,p.passes>1?starts[1]:32):{harp:[],cello:[]};
+  return {kind:'duet',bpm,e,total,lanes:2,mel,harp:acc.harp.map(n=>({...n,v:n.v-8})),cello:acc.cello,al,A,B,cols:A.length,passes:p.passes,starts};
+}
+
+/* ---------------- MIDI ---------------- */
+const vlq=n=>{const b=[n&127];while(n>>=7)b.unshift((n&127)|128);return b};
+const u32=n=>[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255];
+const enc=new TextEncoder();
+const metaTxt=(type,str)=>{const b=[...enc.encode(str)];return [0xFF,type,...vlq(b.length),...b]};
+function mtrack(ev){ev.sort((x,y)=>x.t-y.t||x.o-y.o);const out=[];let last=0;for(const e of ev){out.push(...vlq(e.t-last),...e.b);last=e.t}out.push(0,0xFF,0x2F,0);return [0x4D,0x54,0x72,0x6B,...u32(out.length),...out]}
+const PROG={violin:40,flute:73,harp:46,cello:42};
+function buildMidi(c,title,info){
+  const E=240,us=Math.round(60e6/c.bpm),ks=c.mood==='minor'?[0xFF,1]:c.mood==='dorian'?[0,0]:[2,0];
+  const tr=[mtrack([{t:0,o:0,b:metaTxt(3,title)},{t:0,o:0,b:metaTxt(2,'Composed with AminoAria by Pengfei Song')},{t:0,o:0,b:metaTxt(1,info)},{t:0,o:0,b:[0xFF,0x51,3,(us>>16)&255,(us>>8)&255,us&255]},{t:0,o:0,b:[0xFF,0x58,4,4,2,24,8]},{t:0,o:0,b:[0xFF,0x59,2,...ks]}])];
+  const groups=[];
+  if(c.kind==='duet'){groups.push(['A: '+S.A.label,0,'violin',c.mel.filter(n=>n.lane===0)],['B: '+S.B.label,1,'flute',c.mel.filter(n=>n.lane===1)])}
+  else groups.push([title,0,c.inst,c.mel]);
+  if(c.harp.length) groups.push(['Harp',2,'harp',c.harp]);
+  if(c.cello.length) groups.push(['Cello',3,'cello',c.cello]);
+  for(const [name,ch,inst,notes] of groups){const ev=[{t:0,o:0,b:metaTxt(3,name)},{t:0,o:0,b:[0xC0|ch,PROG[inst]]},{t:0,o:0,b:[0xB0|ch,7,inst==='cello'?84:inst==='harp'?90:110]}];
+    for(const n of notes){ev.push({t:n.s*E,o:1,b:[0x90|ch,n.m,Math.min(127,n.v)]},{t:(n.s+n.d)*E,o:0,b:[0x80|ch,n.m,0]})}
+    tr.push(mtrack(ev))}
+  return new Uint8Array([0x4D,0x54,0x68,0x64,0,0,0,6,0,1,0,tr.length,1,224,...tr.flat()]);
+}
+function download(bytes,name){const u=URL.createObjectURL(new Blob([bytes],{type:'audio/midi'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+
+/* ---------------- audio ---------------- */
+let AC=null,MASTER=null,REV=null,NOISE=null;
+function audio(){
+  if(AC) return AC;
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.connect(AC.destination);
+  MASTER=AC.createGain();MASTER.gain.value=0.9;MASTER.connect(comp);
+  const len=AC.sampleRate*2.6,ir=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+  const conv=AC.createConvolver();conv.buffer=ir;const rg=AC.createGain();rg.gain.value=0.3;REV=AC.createGain();REV.connect(conv);conv.connect(rg);rg.connect(comp);
+  NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const nd=NOISE.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  return AC;
+}
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function osc(type,f){const o=AC.createOscillator();o.type=type;o.frequency.value=f;return o}
+function vib(t,d,f,depth,rate,targets){const l=osc('sine',rate),g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(f*depth,t+Math.min(0.45,d*0.6));l.connect(g);targets.forEach(o=>g.connect(o.frequency));l.start(t);l.stop(t+d+0.6)}
+const VOICE={
+ violin(out,t,d,m,v){const f=hz(m),a=v/127*0.15,end=t+d,g=AC.createGain();
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.07);g.gain.setTargetAtTime(a*0.78,t+0.07,0.5);g.gain.setTargetAtTime(0,end,0.08);
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(7500,f*6.5);lp.Q.value=0.7;
+  const pk=AC.createBiquadFilter();pk.type='peaking';pk.frequency.value=2600;pk.gain.value=3;
+  const o1=osc('sawtooth',f),o2=osc('sawtooth',f);o1.detune.value=-5;o2.detune.value=6;vib(t,d,f,0.0055,5.6,[o1,o2]);
+  o1.connect(lp);o2.connect(lp);lp.connect(pk);pk.connect(g);g.connect(out);[o1,o2].forEach(o=>{o.start(t);o.stop(end+0.6)})},
+ flute(out,t,d,m,v){const f=hz(m),a=v/127*0.2,end=t+d,g=AC.createGain();
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.05);g.gain.setTargetAtTime(a*0.85,t+0.05,0.4);g.gain.setTargetAtTime(0,end,0.06);
+  const o1=osc('sine',f),o2=osc('triangle',f*2),g2=AC.createGain();g2.gain.value=0.12;vib(t,d,f,0.004,5,[o1,o2]);
+  o1.connect(g);o2.connect(g2);g2.connect(g);
+  const n=AC.createBufferSource();n.buffer=NOISE;n.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*2;bp.Q.value=1.5;const ng=AC.createGain();
+  ng.gain.setValueAtTime(a*0.5,t);ng.gain.setTargetAtTime(a*0.06,t+0.03,0.05);ng.gain.setTargetAtTime(0,end,0.05);n.connect(bp);bp.connect(ng);ng.connect(out);
+  g.connect(out);[o1,o2,n].forEach(o=>{o.start(t);o.stop(end+0.5)})},
+ harp(out,t,d,m,v){const f=hz(m),a=v/127*0.13,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.004);g.gain.setTargetAtTime(0,t+0.004,0.45);
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(6000,f*5);const o1=osc('triangle',f),o2=osc('sine',f*2),g2=AC.createGain();g2.gain.value=0.25;
+  o1.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(out);[o1,o2].forEach(o=>{o.start(t);o.stop(t+2.6)})},
+ cello(out,t,d,m,v){const f=hz(m),a=v/127*0.09,end=t+d,g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.2);g.gain.setTargetAtTime(0,end-0.05,0.18);
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650+f*2;const o=osc('sawtooth',f);vib(t,d,f,0.003,5,[o]);o.connect(lp);lp.connect(g);g.connect(out);o.start(t);o.stop(end+0.8)}
+};
+const P={ev:[],i:0,t0:0,off:0,on:false,timer:0,bus:null,dur:0};
+function loadEvents(c){
+  stopPlay();
+  const ev=[];const add=n=>ev.push({t:n.s*c.e,d:Math.max(0.08,n.d*c.e-0.02),m:n.m,v:n.v,inst:n.inst,pan:c.kind==='duet'&&n.lane!==undefined?(n.lane?0.35:-0.35):0});
+  c.mel.forEach(add);c.harp.forEach(add);c.cello.forEach(add);ev.sort((a,b)=>a.t-b.t);
+  P.ev=ev;P.dur=c.total*c.e+1.2;P.off=0;
+}
+function startPlay(){
+  if(!S.comp) return;audio();AC.resume&&AC.resume();
+  const bus=AC.createGain();bus.connect(MASTER);bus.connect(REV);const pans={};
+  for(const p of [-0.35,0,0.35]){const n=AC.createStereoPanner?AC.createStereoPanner():AC.createGain();if(n.pan)n.pan.value=p;n.connect(bus);pans[p]=n}
+  P.bus={bus,pans};if(P.off>=P.dur-1.2)P.off=0;P.t0=AC.currentTime+0.08-P.off;
+  P.i=P.ev.findIndex(x=>x.t>=P.off-0.001);if(P.i<0)P.i=P.ev.length;P.on=true;P.timer=setInterval(pump,25);pump();uiPlay();loop();
+}
+function pump(){
+  const h=AC.currentTime+0.3;
+  while(P.i<P.ev.length&&P.t0+P.ev[P.i].t<h){const x=P.ev[P.i++];VOICE[x.inst](P.bus.pans[x.pan],Math.max(AC.currentTime,P.t0+x.t),x.d,x.m,x.v)}
+  if(AC.currentTime-P.t0>P.dur){stopPlay();}
+}
+function halt(){clearInterval(P.timer);P.on=false;if(P.bus&&AC){const b=P.bus.bus;b.gain.setTargetAtTime(0,AC.currentTime,0.03);setTimeout(()=>b.disconnect(),400)}P.bus=null;uiPlay()}
+function pausePlay(){if(!P.on)return;P.off=AC.currentTime-P.t0;halt()}
+function stopPlay(){halt();P.off=0;draw();markCur(-1)}
+const pos=()=>P.on?AC.currentTime-P.t0:P.off;
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* ---------------- score canvas ---------------- */
+const cv=$('#score'),cx=cv.getContext('2d');let CW=0,CH=0,DPR=1;
+new ResizeObserver(()=>{const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio||1;CW=r.width;CH=r.height;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);draw()}).observe(cv);
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function drawLadder(){
+  const n=20,pad=CW<520?8:16,gap=CW<520?3:6,w=(CW-pad*2-gap*(n-1))/n,top=24,base=CH-50;
+  cx.font=`600 ${w<16?10:13}px JetBrains Mono, monospace`;cx.textAlign='center';
+  KD.split('').forEach((a,i)=>{const h=(base-top-20)*(0.18+0.82*(i/19)),x=pad+i*(w+gap),y=base-h;
+    cx.fillStyle=AACOL[a];rr(x,y,w,h,Math.min(6,w/3));cx.fill();cx.fillStyle='rgba(255,255,255,.18)';cx.fillRect(x,y,w,2);
+    cx.fillStyle='#eaf4f1';cx.fillText(a,x+w/2,base+18);if(w>=26){cx.fillStyle='rgba(234,244,241,.6)';cx.font='500 10px Inter';cx.fillText(noteName(pitchOf(a,S.mood)),x+w/2,base+34);cx.font=`600 13px JetBrains Mono, monospace`}});
+  cx.textAlign='left';cx.font='500 12px Inter';cx.fillStyle='rgba(234,244,241,.7)';cx.fillText('Low · oily (hydrophobic)',pad,14);cx.textAlign='right';cx.fillText('High · water-loving (hydrophilic)',CW-pad,14);
+}
+function draw(){
+  if(!CW) return;cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,CW,CH);
+  if(!S.comp){drawLadder();return}
+  const c=S.comp,cur=pos()/c.e,left=CW<520?20:30,top=8,ovH=22,bot=CH-ovH-14,span=CW<520?40:80,x0=cur-span*0.3,px=(CW-left-8)/span;
+  const lanes=c.lanes,laneH=(bot-top-(lanes-1)*10)/lanes,rowH=laneH/20;
+  if(c.kind==='duet'){cx.fillStyle='rgba(95,211,173,.13)';const st=c.starts;for(let k=Math.max(0,Math.floor(x0));k<x0+span;k++){let col=-1;for(let q=st.length-1;q>=0;q--)if(k>=st[q]){col=k-st[q];break}if(col>=0&&col<c.cols&&c.al.mk[col]==='|')cx.fillRect(left+(k-x0)*px,top,px,bot-top)}}
+  for(let L=0;L<lanes;L++){const ly=top+L*(laneH+10);
+    cx.strokeStyle='rgba(255,255,255,.06)';cx.lineWidth=1;for(let r=0;r<=20;r+=1){const y=ly+r*rowH;cx.beginPath();cx.moveTo(left,y);cx.lineTo(CW-8,y);cx.stroke()}
+    if(rowH>=9){cx.font=`600 ${Math.min(11,rowH-1)}px JetBrains Mono, monospace`;cx.textAlign='center';KD.split('').forEach((a,i)=>{cx.fillStyle=AACOL[a];cx.fillText(a,left/2,ly+(19-i)*rowH+rowH*0.78)})}
+    if(lanes>1){cx.textAlign='left';cx.font='600 11px Inter';cx.fillStyle='rgba(234,244,241,.65)';cx.fillText(L?'B · flute':'A · violin',left+4,ly+12)}}
+  cx.save();cx.beginPath();cx.rect(left,0,CW-left-8,bot+2);cx.clip();
+  for(const n of c.mel){if(n.s+n.d<x0||n.s>x0+span)continue;const i=KD.indexOf(n.aa),ly=top+(n.lane||0)*(laneH+10),x=left+(n.s-x0)*px,w=Math.max(2,n.d*px-2),y=ly+(19-i)*rowH+1,h=Math.max(2,rowH-2);
+    const on=cur>=n.s&&cur<n.s+n.d&&(P.on||P.off>0);cx.fillStyle=AACOL[n.aa];if(on){cx.shadowColor='#fff';cx.shadowBlur=12}rr(x,y,w,h,Math.min(4,h/2));cx.fill();cx.shadowBlur=0;
+    if(on){cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()}
+    if(w>=13&&h>=11){cx.fillStyle='#14100c';cx.font=`600 ${Math.min(12,h-2)}px JetBrains Mono, monospace`;cx.textAlign='left';cx.fillText(n.aa,x+3,y+h*0.78)}}
+  cx.restore();
+  const phx=left+(cur-x0)*px;cx.fillStyle='#ff6f4e';cx.fillRect(phx-1,top-4,2,bot-top+8);
+  const oy=CH-ovH-4,ow=CW-left-8;cx.fillStyle='rgba(255,255,255,.06)';rr(left,oy,ow,ovH,6);cx.fill();
+  for(const n of c.mel){const i=KD.indexOf(n.aa),lh=ovH/c.lanes,y=oy+(n.lane||0)*lh+(19-i)/20*(lh-2);cx.fillStyle=AACOL[n.aa];cx.fillRect(left+n.s/c.total*ow,y,Math.max(1,n.d/c.total*ow),2)}
+  cx.fillStyle='#ff6f4e';cx.fillRect(left+Math.min(1,cur/c.total)*ow-1,oy-3,2,ovH+6);
+}
+cv.addEventListener('click',ev=>{if(!S.comp)return;const r=cv.getBoundingClientRect(),left=CW<520?20:30,ow=CW-left-8,y=ev.clientY-r.top;
+  if(y<CH-40)return;const f=Math.max(0,Math.min(1,(ev.clientX-r.left-left)/ow)),was=P.on;if(was)halt();P.off=f*S.comp.total*S.comp.e;if(was)startPlay();else{draw();tick()}});
+let raf=0;function loop(){cancelAnimationFrame(raf);const f=()=>{tick();draw();if(P.on)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+let lastIdx=-2;
+function tick(){if(!S.comp)return;$('#tTime').textContent=fmt(pos())+' / '+fmt(S.comp.total*S.comp.e);
+  const c=S.comp,k=pos()/c.e;let col=-1;for(let q=c.starts.length-1;q>=0;q--)if(k>=c.starts[q]){col=Math.floor(k-c.starts[q]);break}
+  const len=c.kind==='duet'?c.cols:c.used;if(col>=len)col=-1;if(col!==lastIdx){markCur(col);lastIdx=col}}
+function markCur(col){const box=S.comp&&S.comp.kind==='duet'?'#aln':'#lSeq';$$('.seq span.on,.aln span.on').forEach(s=>s.classList.remove('on'));if(col<0)return;
+  $$(`${box} [data-i="${col}"]`).forEach(s=>s.classList.add('on'))}
+
+/* ---------------- UI ---------------- */
+function uiPlay(){const on=P.on;$('#tIcon').innerHTML=on?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4.5v15l13-7.5z"/>';$('#tPlay').setAttribute('aria-label',on?'Pause':'Play');
+  $('#lPlay').textContent=on&&S.comp?.kind==='solo'?'Pause':'Play';$('#cPlay').textContent=on&&S.comp?.kind==='duet'?'Pause duet':'Play duet'}
+function setComp(c,title,sub){S.comp=c;loadEvents(c);$('#tTitle').textContent=title;$('#tSub').textContent=sub;['#tPlay','#tStop','#tDl'].forEach(s=>$(s).disabled=false);lastIdx=-2;tick();draw()}
+function stepDone(){$('#n-species').classList.toggle('done',!!S.sp);$('#n-organ').classList.toggle('done',!!S.organ);$('#n-protein').classList.toggle('done',!!S.prot);$('#n-listen').classList.toggle('done',!!S.cur);$('#n-compare').classList.toggle('done',!!(S.A&&S.B))}
+
+function renderFilter(){const f=[['all','All'],...Object.entries(GROUPS).map(([k,v])=>[k,v[0]])];
+  $('#spFilter').innerHTML=f.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${esc(l)}</button>`).join('')}
+function renderSpecies(){const q=$('#spSearch').value.trim().toLowerCase();
+  const L=SPECIES.filter(s=>(S.filter==='all'||s.grp===S.filter)&&(!q||(s.name+' '+s.sci).toLowerCase().includes(q)));
+  $('#spGrid').innerHTML=L.length?L.map(s=>`<button class="card" data-sp="${esc(s.id)}" aria-pressed="${S.sp?.id===s.id}"><b><span class="dot" style="background:${GROUPS[s.grp][1]}"></span>${esc(s.name)}</b><i>${esc(s.sci)}</i></button>`).join(''):'<div class="empty">No match. You can add it below.</div>'}
+function renderOrgans(){if(!S.sp)return;let L=ORGANS[kindOf(S.sp)];if(S.sp.grp==='fish')L=L.filter(o=>o[0]!=='lung');
+  $('#orgFor').textContent='for '+S.sp.name;
+  $('#orgGrid').innerHTML=L.map(([k,n,d])=>`<button class="card" data-org="${k}" aria-pressed="${S.organ===k}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('')}
+function renderProteins(){if(!S.organ)return;const all=plist[S.organ],L=all.slice(S.page*10,S.page*10+10);
+  $('#pList').innerHTML=L.map((p,i)=>`<button class="card" data-p="${S.page*10+i}" aria-pressed="${S.prot===p}"><b>${esc(p.name)}</b><span>${esc(p.desc)}</span>${p.genes.length&&(VERT.has(S.sp.grp)||S.sp.model)?`<small>Gene ${esc(p.genes[0])}</small>`:''}</button>`).join('');
+  $('#pPage').textContent=`Proteins ${S.page*10+1}–${S.page*10+L.length} of ${all.length}`;$('#pMore').disabled=false;$('#pMore').textContent=S.page?'Back to the first 10':'Show 10 different proteins'}
+function renderLegend(){$('#legend').innerHTML=KD.split('').map(a=>`<div><b style="background:${AACOL[a]}">${a}</b>${AANAME[a]}<em>${noteName(pitchOf(a,S.mood))}</em></div>`).join('')}
+function status(el,msg,cls){const s=$(el);s.className='status '+(cls||'');s.innerHTML=msg;s.classList.toggle('hidden',!msg)}
+function seqHtml(str,used){let h='';for(let i=0;i<str.length;i++){if(i%10===0&&i)h+='<i></i>';h+=`<span data-i="${i}" style="color:${AACOL[str[i]]}"${i>=used?' class="off"':''}>${str[i]}</span>`}return h}
+
+function renderListen(){const c=S.cur;if(!c)return;
+  $('#lTitle').textContent=`${c.prot.name} · ${c.spName}`;
+  const link=c.src==='NCBI'?`https://www.ncbi.nlm.nih.gov/protein/${encodeURIComponent(c.acc)}`:c.src==='UniProt'?`https://www.uniprot.org/uniprotkb/${encodeURIComponent(c.acc)}`:'';
+  $('#lMeta').innerHTML=c.src==='paste'?'Your pasted sequence.':`${esc(c.title)} · <i>${esc(c.organism)}</i> · ${c.src} <a href="${link}" target="_blank" rel="noopener">${esc(c.acc)}</a>`+(c.fb?` · <b>closest available relative</b>: no record was found for ${esc(c.spSci)} itself`:'');
+  const comp=composeSolo(c.seq,{inst:S.inst,mood:S.mood,acc:S.acc,len:S.len});
+  setComp(comp,`${c.prot.name} · ${c.spName}`,`${S.inst==='violin'?'Violin':'Flute'} · ${comp.bpm} BPM · ${c.seq.length.toLocaleString()} amino acids`);
+  $('#lFacts').classList.remove('hidden');
+  $('#lFacts').innerHTML=[[c.seq.length.toLocaleString(),'amino acids'],[fmt(comp.total*comp.e),'length of piece'],[comp.bpm+' BPM','tempo'],[comp.passes>1?comp.passes+' times':(comp.used<comp.full?'first '+comp.used:'all'),comp.passes>1?'sequence plays':'amino acids played'],[comp.run.n>1?comp.run.n+' × '+comp.run.aa:'none','longest held note'+(comp.run.n>1?` (${AANAME[comp.run.aa]}, position ${comp.run.at})`:'')]].map(([b,s])=>`<div class="fact"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const sq=$('#lSeq');sq.classList.remove('hidden');sq.innerHTML=seqHtml(c.seq,comp.used);
+  ['#lPlay','#lDl','#lA','#lB'].forEach(s=>$(s).disabled=false);stepDone();
+}
+async function loadProtein(p,sp,target){
+  const say=m=>status(target==='B'?'#cStatus':'#lStatus',esc(m));
+  const res=await fetchProtein(sp,p,say);
+  if(res.r){const r=res.r;const obj={prot:p,spName:sp.name,spSci:sp.sci,sp,seq:r.seq,acc:r.acc,title:r.title,organism:r.organism,fb:r.fb,src:r.src,label:`${p.name} (${sp.name})`};
+    status(target==='B'?'#cStatus':'#lStatus',`Found ${esc(r.acc)} · ${r.seq.length.toLocaleString()} amino acids${r.fb?` from ${esc(r.organism)}, the closest available relative`:''}.${res.note?' '+esc(res.note):''}`,'ok');return obj}
+  const link=ncbiLink(sp,p);
+  if(res.none) status(target==='B'?'#cStatus':'#lStatus',`NCBI has no ${esc(p.name)} record for ${esc(sp.name)} or its close relatives yet. Try another protein, or <a href="${link}" target="_blank" rel="noopener">search NCBI yourself</a> and paste a sequence.`,'err');
+  else status(target==='B'?'#cStatus':'#lStatus',`This page could not reach NCBI (${esc(res.err?.message||'blocked')}). Check your connection, or <a href="${link}" target="_blank" rel="noopener">open the search on NCBI</a>, copy the FASTA text and use “Paste a FASTA sequence from NCBI”.`,'err');
+  if(target!=='B') $('#paste').open=true;
+  return null;
+}
+function renderSlot(k){const o=S[k],el=$('#slot'+k);
+  el.innerHTML=o?`<span class="tagl">${k} · ${k==='A'?'violin':'flute'}</span><h3>${esc(o.prot.name)}</h3><p class="muted small" style="margin:0">${esc(o.spName)}${o.organism&&o.organism!==o.spSci?` (<i>${esc(o.organism)}</i>)`:''} · ${o.seq.length.toLocaleString()} amino acids${o.acc?' · '+esc(o.acc):''}</p>`
+  :`<span class="tagl">${k} · ${k==='A'?'violin':'flute'}</span><h3>Empty</h3><p class="muted small" style="margin:0">${k==='A'?'Load a protein in Step 4, then press “Use as A”.':'Press “Use as B”, or fetch the same protein from another species below.'}</p>`}
+function renderCompare(){renderSlot('A');renderSlot('B');
+  const qs=$('#qSp');if(S.A&&S.A.prot.key!=='paste'){const kd=kindOf(S.A.sp);qs.disabled=false;$('#qGo').disabled=false;
+    qs.innerHTML=SPECIES.filter(s=>kindOf(s)===kd&&s.id!==S.A.sp.id&&!(S.A.prot.key==='lung'&&s.grp==='fish')).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}
+  else{qs.disabled=true;$('#qGo').disabled=true;qs.innerHTML='<option>Load A first</option>'}
+  const ready=!!(S.A&&S.B);['#cPlay','#cDl','#cSwap'].forEach(s=>$(s).disabled=!ready);
+  if(!ready){$('#cFacts').classList.add('hidden');$('#aln').classList.add('hidden');stepDone();return}
+  const d=composeDuet(S.A,S.B,{mood:S.mood,acc:S.acc,len:S.len});S.duet=d;
+  $('#cFacts').classList.remove('hidden');
+  $('#cFacts').innerHTML=[[d.al.pct+'%','identical amino acids'],[(d.al.id+d.al.sim).toLocaleString(),'identical or similar positions'],[d.al.A.length.toLocaleString(),'aligned positions'],[fmt(d.total*d.e),'length of duet']].map(([b,s])=>`<div class="fact"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  let h='';const al=d.al;for(let k=0;k<al.A.length;k+=60){const a=al.A.slice(k,k+60),b=al.B.slice(k,k+60),m=al.mk.slice(k,k+60);
+    const row=s=>[...s].map((ch,i)=>`<span data-i="${k+i}"${ch!=='-'?` style="color:${AACOL[ch]}"`:''}>${ch}</span>`).join('');
+    h+=`A ${String(k+1).padStart(5)} ${row(a)}\n          <span class="m">${esc(m)}</span>\nB ${String(k+1).padStart(5)} ${row(b)}\n\n`}
+  $('#aln').innerHTML=h;$('#aln').classList.remove('hidden');stepDone();
+}
+
+/* events */
+$('#spFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.filter=b.dataset.f;renderFilter();renderSpecies()});
+$('#spSearch').addEventListener('input',renderSpecies);
+$('#spGrid').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;const sp=SPECIES.find(s=>s.id===b.dataset.sp);
+  if(S.sp&&kindOf(S.sp)!==kindOf(sp)){S.organ=null;S.prot=null;$('#pList').innerHTML='<div class="empty">Pick an organ to see ten proteins that work there.</div>';$('#pMore').disabled=true;$('#pPage').textContent=''}
+  if(S.organ==='lung'&&sp.grp==='fish'){S.organ=null;S.prot=null;$('#pList').innerHTML='<div class="empty">Fish breathe with gills, so pick another organ.</div>'}
+  S.sp=sp;renderSpecies();renderOrgans();if(S.organ)renderProteins();stepDone();go('organ')});
+$('#spAdd').addEventListener('submit',e=>{e.preventDefault();const name=$('#addName').value.trim(),sci=$('#addSci').value.trim().replace(/\s+/g,' ');if(!name||!sci)return;
+  const sp={id:'c-'+slug(sci),name,sci,grp:$('#addKind').value,custom:1};if(!SPECIES.find(s=>s.id===sp.id))SPECIES.push(sp);save();S.filter='all';$('#spSearch').value='';renderFilter();renderSpecies();$('#spAdd').reset()});
+$('#orgGrid').addEventListener('click',e=>{const b=e.target.closest('[data-org]');if(!b)return;S.organ=b.dataset.org;S.page=0;S.prot=null;renderOrgans();renderProteins();stepDone();go('protein')});
+$('#pMore').addEventListener('click',()=>{S.page=S.page?0:1;renderProteins()});
+$('#pList').addEventListener('click',async e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=plist[S.organ][+b.dataset.p];S.prot=p;renderProteins();stepDone();
+  go('listen');$('#lTitle').textContent=`${p.name} · ${S.sp.name}`;$('#lMeta').textContent=p.desc;['#lPlay','#lDl','#lA','#lB'].forEach(s=>$(s).disabled=true);$('#lFacts').classList.add('hidden');$('#lSeq').classList.add('hidden');$('#pasteLink').href=ncbiLink(S.sp,p);$('#pasteLink').textContent='Open this search on NCBI Protein';
+  const sp=S.sp;const r=await loadProtein(p,sp,'main');if(r&&S.prot===p){S.cur=r;renderListen()}});
+$('#pasteGo').addEventListener('click',()=>{const seq=cleanSeq($('#pasteBox').value);if(seq.length<10){status('#lStatus','That does not look like a protein sequence. Paste at least 10 amino acid letters.','err');return}
+  const nm=$('#pasteName').value.trim()||($('#pasteBox').value.match(/^>\s*(.+)$/m)||[])[1]?.slice(0,60)||'Pasted protein';
+  const sp=S.sp||{name:'Pasted',sci:'',grp:'mammal',id:'paste'};
+  S.cur={prot:S.prot&&S.prot.name===nm?S.prot:{name:nm,key:'paste',desc:''},spName:sp.name,spSci:sp.sci,sp,seq,acc:'',title:nm,organism:sp.sci,fb:false,src:'paste',label:`${nm} (${sp.name})`};
+  status('#lStatus',`Using your pasted sequence: ${seq.length.toLocaleString()} amino acids.`,'ok');renderListen()});
+$$('[data-inst]').forEach(b=>b.addEventListener('click',()=>{S.inst=b.dataset.inst;$$('[data-inst]').forEach(x=>x.setAttribute('aria-pressed',x===b));save();if(S.cur&&S.comp?.kind!=='duet')renderListen()}));
+$('#mood').addEventListener('change',e=>{S.mood=e.target.value;save();renderLegend();if(S.comp?.kind==='duet')renderCompare(),playDuetComp(false);else if(S.cur)renderListen();else draw()});
+$('#len').addEventListener('change',e=>{S.len=e.target.value;save();if(S.comp?.kind==='duet'){renderCompare();playDuetComp(false)}else if(S.cur)renderListen()});
+$('#acc').addEventListener('change',e=>{S.acc=e.target.checked;save();if(S.comp?.kind==='duet'){renderCompare();playDuetComp(false)}else if(S.cur)renderListen()});
+function toggle(){P.on?pausePlay():startPlay()}
+$('#tPlay').addEventListener('click',toggle);
+$('#tStop').addEventListener('click',stopPlay);
+$('#lPlay').addEventListener('click',()=>{if(S.comp?.kind!=='solo'&&S.cur)renderListen();toggle()});
+function soloMidi(){const c=S.cur,comp=S.comp.kind==='solo'?S.comp:composeSolo(c.seq,{inst:S.inst,mood:S.mood,acc:S.acc,len:S.len});comp.inst=S.inst;comp.mood=S.mood;
+  download(buildMidi(comp,`${c.prot.name} - ${c.spName}`,`${c.title} | ${c.organism} | ${c.src} ${c.acc} | ${c.seq.length} aa`),`aminoaria-${slug(c.prot.name)}-${slug(c.spName)}-${S.inst}.mid`)}
+function duetMidi(){if(S.comp!==S.duet)renderCompare();const d=S.duet;d.mood=S.mood;download(buildMidi(d,`${S.A.label} vs ${S.B.label}`,`A: ${S.A.title} ${S.A.acc} | B: ${S.B.title} ${S.B.acc} | ${d.al.pct}% identical`),`aminoaria-duet-${slug(S.A.label)}-vs-${slug(S.B.label)}.mid`)}
+$('#lDl').addEventListener('click',soloMidi);
+$('#tDl').addEventListener('click',()=>S.comp?.kind==='duet'?duetMidi():soloMidi());
+$('#cDl').addEventListener('click',duetMidi);
+$('#lA').addEventListener('click',()=>{S.A=S.cur;renderCompare();go('compare')});
+$('#lB').addEventListener('click',()=>{S.B=S.cur;renderCompare();go('compare')});
+$('#cSwap').addEventListener('click',()=>{[S.A,S.B]=[S.B,S.A];renderCompare();if(S.comp?.kind==='duet')playDuetComp(false)});
+$('#qGo').addEventListener('click',async()=>{const sp=SPECIES.find(s=>s.id===$('#qSp').value);if(!sp||!S.A)return;$('#qGo').disabled=true;
+  const r=await loadProtein(S.A.prot,sp,'B');$('#qGo').disabled=false;if(r){S.B=r;renderCompare()}});
+function playDuetComp(play){if(!S.duet||!S.A||!S.B)return;const d=S.duet;
+  setComp(d,`${S.A.prot.name}: ${S.A.spName} and ${S.B.spName}`,`Duet · A violin, B flute · ${d.al.pct}% identical · ${d.bpm} BPM`);if(play)startPlay()}
+$('#cPlay').addEventListener('click',()=>{if(S.comp?.kind==='duet'&&S.comp===S.duet)toggle();else{renderCompare();playDuetComp(true)}});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&S.comp&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();toggle()}});
+
+/* init */
+$('#mood').value=S.mood;$('#len').value=S.len;$('#acc').checked=S.acc;$$('[data-inst]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.inst===S.inst));
+renderFilter();renderSpecies();renderLegend();renderCompare();stepDone();
+window.__AA={S,composeSolo,composeDuet,buildMidi,align,plist,SPECIES,queries};
+}
+</script>
+</body>
+</html>
