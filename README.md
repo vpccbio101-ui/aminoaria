@@ -1,3 +1,4 @@
+[README.md](https://github.com/user-attachments/files/35776253/README.md)
 # AminoAria
 
 **Every protein has a song.**
@@ -31,6 +32,7 @@ Biology is not only something to memorize. It is something to listen to.
 - **About two minutes per piece,** whatever the protein's length, or choose "Whole protein".
 - **Two-protein duet:** align two sequences and play them together, with violin as A and flute as B. Shows the percentage of identical amino acids.
 - **Download as MIDI (.mid)** to open in GarageBand, MuseScore, FL Studio and most music apps.
+- **Make a video (.mp4)** of any solo or duet: the scrolling score plus the music, square 1080 × 1080, ready to share on Facebook. Add your own picture if you like. On phones, a Share button sends it straight to Facebook or saves it to your photos.
 - **Live score:** a scrolling piano roll and highlighted sequence follow the music as it plays.
 
 ## How the music is made
@@ -78,6 +80,7 @@ AminoAria runs entirely in your browser. It has no accounts, no tracking and no 
 - Backup source: **UniProt** (CC BY 4.0).
 - Hydropathy scale: Kyte, J. & Doolittle, R. F. (1982). A simple method for displaying the hydropathic character of a protein. *Journal of Molecular Biology*, 157(1), 105–132.
 - Fonts: Fraunces, Inter and JetBrains Mono, from Google Fonts (SIL Open Font License).
+- MP4 packaging: [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) by Vanilagy (MIT License), included in `index.html`.
 
 ## License
 
