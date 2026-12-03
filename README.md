@@ -20,12 +20,15 @@ Biology is not only something to memorize. It is something to listen to.
 
 ## Features
 
-- **22 species** by common name, from humans, tigers and chickens to grasshoppers, honeybees and aloe vera. You can add any other species by its scientific name.
+- **43 species** by common name in eight groups: mammals (from humans and tigers to giant pandas and blue whales), birds (peacock, ostrich, parrot, pigeon, crow, bald eagle and more), reptiles, amphibians, fish, insects, plants (from aloe vera to oak, pine, maple and cabbage) and others (E. coli and baker's yeast). You can add any other species by its scientific name.
 - **Organs for each kind of life:**
   - Animals with backbones: blood, heart, lungs, liver, brain, muscle, eye, skin, kidney
   - Insects: hemolymph, brain, flight muscle, gut, fat body, compound eye
   - Plants: leaf, root, stem, flower, seed
+  - Microbes: whole cell
+  - Every kind of life: **Others**, proteins found in almost every living thing, such as HSP70, ATP synthase and cytochrome c. These can be compared across kingdoms, for example human against baker's yeast.
 - **20 proteins per organ,** shown 10 at a time, each with a plain-language description of what it does.
+- **Four languages:** instructions and the whole interface in English, Simplified Chinese (中文), French and Spanish, including species, organ and amino acid names. Protein names stay in English, as in NCBI.
 - **Live sequences from NCBI Protein,** preferring curated RefSeq records. If a species has no record, AminoAria uses its closest available relative and says so.
 - **Violin or flute,** with optional harp and cello accompaniment and three moods: Bright (major), Moody (minor) and Folk (Dorian).
 - **About two minutes per piece,** whatever the protein's length, or choose "Whole protein".
