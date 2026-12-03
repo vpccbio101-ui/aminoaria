@@ -127,6 +127,14 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--muted)}
 .vbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 input[type=file]{font-size:15px;max-width:100%}
+.brandR{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+@media(max-width:600px){.brandR{align-items:flex-start}}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.langs button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:var(--stageInk);font-size:15px;font-weight:600}
+.langs button[aria-pressed=true]{background:var(--stageInk);color:var(--stage);border-color:var(--stageInk)}
+.guide{padding-block:14px}
+.guide summary{font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:700}
+.howto{margin:6px 0 4px;padding-left:22px;max-width:78ch}.howto li{margin-bottom:8px}
 .hidden{display:none!important}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
@@ -139,9 +147,10 @@ html{scroll-behavior:smooth;scroll-padding-top:64px}
     <div class="brand">
       <div>
         <h1>AminoAria</h1>
-        <p class="tag">Every protein has a song. Pick a creature, an organ and a protein, and hear its real amino acid sequence played on violin or flute.</p>
+        <p class="tag" data-i18n="tag">Every protein has a song. Pick a creature, an organ and a protein, and hear its real amino acid sequence played on violin or flute.</p>
       </div>
-      <p class="by">Created by Pengfei Song</p>
+      <div class="brandR"><p class="by" data-i18n="by">Created by Pengfei Song</p>
+        <div class="langs" role="group" aria-label="Language"><button data-lang="en" lang="en" aria-pressed="true">English</button><button data-lang="zh" lang="zh-Hans" aria-pressed="false">中文</button><button data-lang="fr" lang="fr" aria-pressed="false">Français</button><button data-lang="es" lang="es" aria-pressed="false">Español</button></div></div>
     </div>
     <div class="stagebox">
       <div class="fig"><canvas id="score" aria-label="Musical score of the selected protein"></canvas></div>
@@ -149,48 +158,55 @@ html{scroll-behavior:smooth;scroll-padding-top:64px}
         <button class="playbig" id="tPlay" aria-label="Play" disabled><svg viewBox="0 0 24 24" fill="currentColor" id="tIcon"><path d="M7 4.5v15l13-7.5z"/></svg></button>
         <div class="now"><b id="tTitle">The 20-note alphabet</b><span id="tSub">Oily amino acids sing low, water-loving ones sing high. Choose a protein below to compose.</span></div>
         <span class="time" id="tTime">0:00 / 0:00</span>
-        <button class="ghost" id="tStop" disabled>Stop</button>
-        <button class="ghost" id="tDl" disabled>Download .mid</button>
-        <button class="ghost" id="tVid" disabled>Make video</button>
+        <button class="ghost" id="tStop" disabled data-i18n="stop">Stop</button>
+        <button class="ghost" id="tDl" disabled data-i18n="dlMid">Download .mid</button>
+        <button class="ghost" id="tVid" disabled data-i18n="mkVid">Make video</button>
       </div>
     </div>
   </div>
 </header>
 
 <nav class="steps" aria-label="Steps">
-  <a href="#species" id="n-species">Species</a><a href="#organ" id="n-organ">Organ</a><a href="#protein" id="n-protein">Protein</a><a href="#listen" id="n-listen">Listen</a><a href="#compare" id="n-compare">Duet</a><a href="#about">About</a>
+  <a href="#guide" id="n-how" data-i18n="navHow">How to use</a><a href="#species" id="n-species" data-i18n="navSpecies">Species</a><a href="#organ" id="n-organ" data-i18n="navOrgan">Organ</a><a href="#protein" id="n-protein" data-i18n="navProtein">Protein</a><a href="#listen" id="n-listen" data-i18n="navListen">Listen</a><a href="#compare" id="n-compare" data-i18n="navDuet">Duet</a><a href="#about" data-i18n="navAbout">About</a>
 </nav>
 
 <main>
+<section class="band guide" id="guide"><div class="wrap">
+  <details id="howto">
+    <summary data-i18n="howSum">How to use AminoAria</summary>
+    <ol class="howto" data-i18n="howList"><li><b>Choose a species.</b> Tap a creature or plant, or search by name. Use the filters to see mammals, birds, insects, plants and more.</li><li><b>Choose an organ.</b> Each kind of life has its own list. Pick “Others” for proteins found in almost every living thing.</li><li><b>Choose a protein.</b> You will see 10 proteins with a short note on what each one does. Tap “Show 10 different proteins” for more.</li><li><b>Listen.</b> AminoAria downloads the real sequence from NCBI and turns it into music. Press Play, pick violin or flute and a mood, then download the music (.mid) or make a video (.mp4) to share.</li><li><b>Make a duet.</b> Press “Use as A”, then load a second protein and press “Use as B”, or fetch the same protein from another species. Where the two share an amino acid, they play in unison.</li><li><b>If a download fails,</b> open “Paste a FASTA sequence from NCBI” in Step 4 and follow the steps there.</li></ol>
+  </details>
+</div></section>
 <section class="band" id="species"><div class="wrap">
-  <div class="head"><div><span class="num">Step 1</span><h2>Choose a species</h2></div>
-    <input type="text" id="spSearch" placeholder="Search, e.g. tiger" aria-label="Search species"></div>
+  <div class="head"><div><span class="num" data-i18n="step1">Step 1</span><h2 data-i18n="hSpecies">Choose a species</h2></div>
+    <input type="text" id="spSearch" placeholder="Search, e.g. tiger" data-i18n-ph="spSearch" aria-label="Search species"></div>
   <div class="chips" id="spFilter"></div>
   <div class="grid" id="spGrid"></div>
   <details style="margin-top:16px">
-    <summary>Add a species that is not listed</summary>
+    <summary data-i18n="addSum">Add a species that is not listed</summary>
     <form id="spAdd" class="row" style="align-items:end;margin-top:6px">
-      <label class="field">Common name<input type="text" id="addName" placeholder="Red fox" required></label>
-      <label class="field">Scientific name<input type="text" id="addSci" placeholder="Vulpes vulpes" required></label>
-      <label class="field">Kind<select id="addKind"><option value="mammal">Animal with a backbone</option><option value="insect">Insect</option><option value="plant">Plant</option></select></label>
-      <button class="btn" type="submit">Add species</button>
+      <label class="field"><span data-i18n="addName">Common name</span><input type="text" id="addName" placeholder="Red fox" required></label>
+      <label class="field"><span data-i18n="addSci">Scientific name</span><input type="text" id="addSci" placeholder="Vulpes vulpes" required></label>
+      <label class="field"><span data-i18n="addKind">Kind</span><select id="addKind"><option value="mammal" data-i18n="kindV">Animal with a backbone</option><option value="insect" data-i18n="kindI">Insect</option><option value="plant" data-i18n="kindP">Plant</option><option value="other" data-i18n="kindO">Microbe or other</option></select></label>
+      <button class="btn" type="submit" data-i18n="addBtn">Add species</button>
     </form>
   </details>
 </div></section>
 
 <section class="band" id="organ"><div class="wrap">
-  <div class="head"><div><span class="num">Step 2</span><h2>Choose an organ</h2></div><span class="muted" id="orgFor"></span></div>
-  <div id="orgGrid" class="grid"><div class="empty">Pick a species first.</div></div>
+  <div class="head"><div><span class="num" data-i18n="step2">Step 2</span><h2 data-i18n="hOrgan">Choose an organ</h2></div><span class="muted" id="orgFor"></span></div>
+  <div id="orgGrid" class="grid"><div class="empty" data-i18n="orgEmpty">Pick a species first.</div></div>
 </div></section>
 
 <section class="band" id="protein"><div class="wrap">
-  <div class="head"><div><span class="num">Step 3</span><h2>Choose a protein</h2></div>
-    <div class="row"><span class="muted small" id="pPage"></span><button class="btn" id="pMore" disabled>Show 10 different proteins</button></div></div>
-  <div id="pList" class="plist"><div class="empty">Pick an organ to see ten proteins that work there.</div></div>
+  <div class="head"><div><span class="num" data-i18n="step3">Step 3</span><h2 data-i18n="hProtein">Choose a protein</h2></div>
+    <div class="row"><span class="muted small" id="pPage"></span><button class="btn" id="pMore" disabled data-i18n="pMore">Show 10 different proteins</button></div></div>
+  <p class="muted small hidden" id="pNote" data-i18n="pNote" style="margin:-8px 0 12px">Protein names and descriptions are in English.</p>
+  <div id="pList" class="plist"><div class="empty" data-i18n="pEmpty">Pick an organ to see ten proteins that work there.</div></div>
 </div></section>
 
 <section class="band" id="listen"><div class="wrap">
-  <div class="head"><div><span class="num">Step 4</span><h2>Listen to your protein</h2></div></div>
+  <div class="head"><div><span class="num" data-i18n="step4">Step 4</span><h2 data-i18n="hListen">Listen to your protein</h2></div></div>
   <div class="listen">
     <div>
       <p class="ptitle" id="lTitle">No protein yet</p>
@@ -198,76 +214,76 @@ html{scroll-behavior:smooth;scroll-padding-top:64px}
       <div class="status hidden" id="lStatus"></div>
       <div class="facts hidden" id="lFacts"></div>
       <div class="row" style="margin:6px 0 14px">
-        <button class="btn primary" id="lPlay" disabled>Play</button>
-        <button class="btn" id="lDl" disabled>Download .mid</button>
-        <button class="btn" id="lVid" disabled>Make video (.mp4)</button>
-        <button class="btn" id="lA" disabled>Use as A</button>
-        <button class="btn" id="lB" disabled>Use as B</button>
+        <button class="btn primary" id="lPlay" disabled data-i18n="play">Play</button>
+        <button class="btn" id="lDl" disabled data-i18n="dlMid">Download .mid</button>
+        <button class="btn" id="lVid" disabled data-i18n="mkVid2">Make video (.mp4)</button>
+        <button class="btn" id="lA" disabled data-i18n="useA">Use as A</button>
+        <button class="btn" id="lB" disabled data-i18n="useB">Use as B</button>
       </div>
       <div class="seq hidden" id="lSeq"></div>
       <details id="paste" style="margin-top:10px">
-        <summary>Paste a FASTA sequence from NCBI</summary>
-        <p class="muted small" style="margin:0 0 6px">Use this if the automatic download does not work, or to compose any protein you like.</p>
+        <summary data-i18n="pasteSum">Paste a FASTA sequence from NCBI</summary>
+        <p class="muted small" style="margin:0 0 6px" data-i18n="pasteIntro">Use this if the automatic download does not work, or to compose any protein you like.</p>
         <ol class="psteps">
-          <li><a id="pasteLink" href="https://www.ncbi.nlm.nih.gov/protein/" target="_blank" rel="noopener">Open NCBI Protein</a>. After you pick a protein above, this link already searches for it in your species. You can also type words such as <i>hemoglobin beta tiger</i> into NCBI’s search box.</li>
-          <li>Click a result. Records whose number starts with NP_ or XP_ are the curated RefSeq ones. Skip any marked “partial”.</li>
-          <li>Near the top of the record, click <b>FASTA</b>. The page changes to a line starting with “&gt;” followed by the amino acid letters.</li>
-          <li>Select everything from the “&gt;” to the last letter and copy it (Ctrl+C, or ⌘+C on a Mac).</li>
-          <li>Paste it in the box below and press <b>Compose from paste</b>. For a duet, then press “Use as A” or “Use as B”.</li>
+          <li><a id="pasteLink" href="https://www.ncbi.nlm.nih.gov/protein/" target="_blank" rel="noopener"><span id="pasteLinkTxt">Open NCBI Protein</span></a><span data-i18n="pasteS1">. After you pick a protein above, this link already searches for it in your species. You can also type words such as <i>hemoglobin beta tiger</i> into NCBI’s search box.</span></li>
+          <li data-i18n="pasteS2">Click a result. Records whose number starts with NP_ or XP_ are the curated RefSeq ones. Skip any marked “partial”.</li>
+          <li data-i18n="pasteS3">Near the top of the record, click <b>FASTA</b>. The page changes to a line starting with “&gt;” followed by the amino acid letters.</li>
+          <li data-i18n="pasteS4">Select everything from the “&gt;” to the last letter and copy it (Ctrl+C, or ⌘+C on a Mac).</li>
+          <li data-i18n="pasteS5">Paste it in the box below and press <b>Compose from paste</b>. For a duet, then press “Use as A” or “Use as B”.</li>
         </ol>
         <textarea id="pasteBox" rows="4" style="width:100%" placeholder=">my protein&#10;MVHLTPEEKSAVTALWGKV..."></textarea>
-        <div class="row" style="margin-top:8px"><input type="text" id="pasteName" placeholder="Name (optional)" aria-label="Name for pasted sequence"><button class="btn" id="pasteGo">Compose from paste</button></div>
+        <div class="row" style="margin-top:8px"><input type="text" id="pasteName" placeholder="Name (optional)" data-i18n-ph="pasteName" aria-label="Name for pasted sequence"><button class="btn" id="pasteGo" data-i18n="pasteGo">Compose from paste</button></div>
       </details>
     </div>
     <div>
-      <h3 style="margin-bottom:10px">Sound</h3>
+      <h3 style="margin-bottom:10px" data-i18n="sound">Sound</h3>
       <div class="row" style="margin-bottom:12px">
-        <div class="seg" role="group" aria-label="Instrument"><button data-inst="violin" aria-pressed="true">Violin</button><button data-inst="flute" aria-pressed="false">Flute</button></div>
+        <div class="seg" role="group" aria-label="Instrument"><button data-inst="violin" aria-pressed="true" data-i18n="violin">Violin</button><button data-inst="flute" aria-pressed="false" data-i18n="flute">Flute</button></div>
       </div>
       <div class="row" style="margin-bottom:8px">
-        <label class="field">Mood<select id="mood"><option value="major">Bright (D major)</option><option value="minor">Moody (D minor)</option><option value="dorian">Folk (D Dorian)</option></select></label>
-        <label class="field">Length<select id="len"><option value="2min">About 2 minutes</option><option value="full">Whole protein</option></select></label>
+        <label class="field"><span data-i18n="moodL">Mood</span><select id="mood"><option value="major" data-i18n="moodMajor">Bright (D major)</option><option value="minor" data-i18n="moodMinor">Moody (D minor)</option><option value="dorian" data-i18n="moodDorian">Folk (D Dorian)</option></select></label>
+        <label class="field"><span data-i18n="lenL">Length</span><select id="len"><option value="2min" data-i18n="len2">About 2 minutes</option><option value="full" data-i18n="lenFull">Whole protein</option></select></label>
       </div>
-      <label class="check"><input type="checkbox" id="acc" checked> Harp and cello accompaniment</label>
-      <h3 style="margin:14px 0 10px">Which note is which</h3>
+      <label class="check"><input type="checkbox" id="acc" checked> <span data-i18n="accL">Harp and cello accompaniment</span></label>
+      <h3 style="margin:14px 0 10px" data-i18n="legendH">Which note is which</h3>
       <div class="legend" id="legend"></div>
     </div>
   </div>
 </div></section>
 
 <section class="band" id="compare"><div class="wrap">
-  <div class="head"><div><span class="num">Step 5</span><h2>Two-protein duet</h2></div>
-    <span class="muted small">A plays violin, B plays flute. Where evolution kept the same amino acid, they sing in unison.</span></div>
+  <div class="head"><div><span class="num" data-i18n="step5">Step 5</span><h2 data-i18n="hDuet">Two-protein duet</h2></div>
+    <span class="muted small" data-i18n="duetHint">A plays violin, B plays flute. Where evolution kept the same amino acid, they sing in unison.</span></div>
   <div class="slots">
     <div class="slot" id="slotA"><span class="tagl">A · violin</span><h3>Empty</h3><p class="muted small" style="margin:0">Load a protein in Step 4, then press “Use as A”.</p></div>
     <div class="slot" id="slotB"><span class="tagl">B · flute</span><h3>Empty</h3><p class="muted small" style="margin:0">Press “Use as B”, or fetch the same protein from another species below.</p></div>
   </div>
   <div class="row" style="margin:14px 0">
-    <label class="field">Same protein as A, from<select id="qSp" disabled><option>Load A first</option></select></label>
-    <button class="btn" id="qGo" disabled>Fetch as B</button>
+    <label class="field"><span data-i18n="qLabel">Same protein as A, from</span><select id="qSp" disabled><option>Load A first</option></select></label>
+    <button class="btn" id="qGo" disabled data-i18n="qGo">Fetch as B</button>
   </div>
   <div class="status hidden" id="cStatus"></div>
   <div class="facts hidden" id="cFacts"></div>
   <div class="row" style="margin-bottom:14px">
-    <button class="btn primary" id="cPlay" disabled>Play duet</button>
-    <button class="btn" id="cDl" disabled>Download duet .mid</button>
-    <button class="btn" id="cVid" disabled>Make duet video (.mp4)</button>
-    <button class="btn" id="cSwap" disabled>Swap A and B</button>
+    <button class="btn primary" id="cPlay" disabled data-i18n="playDuet">Play duet</button>
+    <button class="btn" id="cDl" disabled data-i18n="dlDuet">Download duet .mid</button>
+    <button class="btn" id="cVid" disabled data-i18n="mkDuetVid">Make duet video (.mp4)</button>
+    <button class="btn" id="cSwap" disabled data-i18n="swap">Swap A and B</button>
   </div>
   <div class="aln hidden" id="aln"></div>
 </div></section>
 
 <section class="band" id="about"><div class="wrap about">
   <div class="pitch">
-    <h2 style="margin-bottom:14px">Biology you can hear</h2>
-    <p>Inside every cell of every living thing, proteins are written in an alphabet of just twenty amino acids. A tiger’s heartbeat, a frog’s skin, the gel inside an aloe leaf: each depends on these strings of letters, hundreds or thousands long.</p>
-    <p>AminoAria reads those real sequences from the NCBI Protein database and turns them into music. Oily, water-fearing amino acids sing low. Charged, water-loving ones rise to the top. When an amino acid repeats, its note holds. Every piece stays in key and is harmonized bar by bar, so what you hear is the molecule itself, given a voice.</p>
-    <p>Then play two species together. Where evolution kept the same amino acid for millions of years, violin and flute meet in unison. Where life took a different path, they part. Biology is not only something to memorize. It is something to listen to.</p>
-    <p class="sig">— Pengfei Song, creator of AminoAria</p>
+    <h2 style="margin-bottom:14px" data-i18n="aboutH">Biology you can hear</h2>
+    <p data-i18n="pitch1">Inside every cell of every living thing, proteins are written in an alphabet of just twenty amino acids. A tiger’s heartbeat, a frog’s skin, the gel inside an aloe leaf: each depends on these strings of letters, hundreds or thousands long.</p>
+    <p data-i18n="pitch2">AminoAria reads those real sequences from the NCBI Protein database and turns them into music. Oily, water-fearing amino acids sing low. Charged, water-loving ones rise to the top. When an amino acid repeats, its note holds. Every piece stays in key and is harmonized bar by bar, so what you hear is the molecule itself, given a voice.</p>
+    <p data-i18n="pitch3">Then play two species together. Where evolution kept the same amino acid for millions of years, violin and flute meet in unison. Where life took a different path, they part. Biology is not only something to memorize. It is something to listen to.</p>
+    <p class="sig" data-i18n="sig">— Pengfei Song, creator of AminoAria</p>
   </div>
   <div class="how">
-    <h3 style="margin-bottom:12px">How the music is made</h3>
-    <ol>
+    <h3 style="margin-bottom:12px" data-i18n="howH">How the music is made</h3>
+    <ol data-i18n="howMusic">
       <li><b>One note per amino acid.</b> The 20 amino acids are sorted by the Kyte–Doolittle hydropathy scale and given 20 consecutive notes of a D scale, from D4 up to B6.</li>
       <li><b>Repeats hold.</b> Two or more identical amino acids in a row become one longer note.</li>
       <li><b>Always in key.</b> Every note belongs to the chosen scale, and a harmonizer picks the chord for each bar that best fits the melody.</li>
@@ -280,28 +296,28 @@ html{scroll-behavior:smooth;scroll-padding-top:64px}
 </main>
 <div class="modal hidden" id="vModal" role="dialog" aria-modal="true" aria-labelledby="vTitle">
   <div class="sheet">
-    <h3 id="vTitle">Make a video</h3>
+    <h3 id="vTitle" data-i18n="vTitle">Make a video</h3>
     <p class="muted small" id="vWhat" style="margin:4px 0 12px"></p>
     <div class="vprev"><canvas id="vPrev" width="1080" height="1080" aria-label="Preview of the video"></canvas></div>
     <div class="row" id="vPicRow" style="margin:12px 0 4px">
-      <label class="field">Picture for the top (optional)<input type="file" id="vPic" accept="image/*"></label>
-      <button class="btn hidden" id="vPicClear">Remove picture</button>
+      <label class="field"><span data-i18n="picL">Picture for the top (optional)</span><input type="file" id="vPic" accept="image/*"></label>
+      <button class="btn hidden" id="vPicClear" data-i18n="picClear">Remove picture</button>
     </div>
     <div class="row" id="vOpts" style="margin:4px 0 6px">
-      <label class="field">Length<select id="vLen"><option value="0">Whole piece</option><option value="60">First 60 seconds</option><option value="30">First 30 seconds</option></select></label>
-      <label class="field">Size<select id="vSize"><option value="1080">Sharp · 1080 × 1080</option><option value="720">Faster · 720 × 720</option></select></label>
+      <label class="field"><span data-i18n="vLenL">Length</span><select id="vLen"><option value="0" data-i18n="vWholeO">Whole piece</option><option value="60" data-i18n="v60">First 60 seconds</option><option value="30" data-i18n="v30">First 30 seconds</option></select></label>
+      <label class="field"><span data-i18n="vSizeL">Size</span><select id="vSize"><option value="1080" data-i18n="vSharp">Sharp · 1080 × 1080</option><option value="720" data-i18n="vFast">Faster · 720 × 720</option></select></label>
     </div>
     <div class="vbar hidden" id="vBar"><i></i></div>
     <p class="small" id="vMsg" aria-live="polite" style="min-height:1.5em"></p>
     <div class="row">
-      <button class="btn primary" id="vGo">Create video</button>
-      <button class="btn primary hidden" id="vShare">Share…</button>
-      <a class="btn hidden" id="vSave" href="#" download>Save video</a>
-      <button class="btn" id="vClose">Close</button>
+      <button class="btn primary" id="vGo" data-i18n="vGo">Create video</button>
+      <button class="btn primary hidden" id="vShare" data-i18n="vShare">Share…</button>
+      <a class="btn hidden" id="vSave" href="#" download data-i18n="vSaveO">Save video</a>
+      <button class="btn" id="vClose" data-i18n="vClose">Close</button>
     </div>
   </div>
 </div>
-<footer><div class="wrap">AminoAria · created by Pengfei Song · Protein sequences from the NCBI Protein database, National Library of Medicine. NCBI is not affiliated with AminoAria; see the <a href="https://www.ncbi.nlm.nih.gov/home/about/policies/" target="_blank" rel="noopener">NCBI disclaimer and copyright notice</a>. Music files are standard MIDI (.mid) and open in GarageBand, MuseScore, FL Studio and most music apps.</div></footer>
+<footer><div class="wrap" data-i18n="footer">AminoAria · created by Pengfei Song · Protein sequences from the NCBI Protein database, National Library of Medicine. NCBI is not affiliated with AminoAria; see the <a href="https://www.ncbi.nlm.nih.gov/home/about/policies/" target="_blank" rel="noopener">NCBI disclaimer and copyright notice</a>. Music files are standard MIDI (.mid) and open in GarageBand, MuseScore, FL Studio and most music apps.</div></footer>
 
 <script>
 /*! mp4-muxer 5.2.2 by Vanilagy (https://github.com/Vanilagy/mp4-muxer)
@@ -2240,7 +2256,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------------- species ---------------- */
-const GROUPS={mammal:['Mammals','#e9a23b'],bird:['Birds','#e5603f'],reptile:['Reptiles','#9a7b3c'],amphibian:['Amphibians','#2f9e7e'],fish:['Fish','#3d6fc2'],insect:['Insects','#b5487d'],plant:['Plants','#4f9a3a']};
+const GROUPS={mammal:['Mammals','#e9a23b'],bird:['Birds','#e5603f'],reptile:['Reptiles','#9a7b3c'],amphibian:['Amphibians','#2f9e7e'],fish:['Fish','#3d6fc2'],insect:['Insects','#b5487d'],plant:['Plants','#4f9a3a'],other:['Others','#6b7280']};
 const VERT=new Set(['mammal','bird','reptile','amphibian','fish']);
 const SPECIES=[
  {id:'human',name:'Human',sci:'Homo sapiens',grp:'mammal',model:1},
@@ -2248,35 +2264,97 @@ const SPECIES=[
  {id:'dog',name:'Dog',sci:'Canis lupus familiaris',grp:'mammal',fb:['Canis lupus','Canidae']},
  {id:'cat',name:'Cat',sci:'Felis catus',grp:'mammal',fb:['Felidae']},
  {id:'tiger',name:'Tiger',sci:'Panthera tigris',grp:'mammal',fb:['Panthera','Felidae']},
+ {id:'fox',name:'Fox (red fox)',sci:'Vulpes vulpes',grp:'mammal',fb:['Vulpes','Canidae']},
+ {id:'panda',name:'Giant panda',sci:'Ailuropoda melanoleuca',grp:'mammal',fb:['Ursidae']},
  {id:'mouse',name:'Mouse',sci:'Mus musculus',grp:'mammal',model:1},
  {id:'cow',name:'Cow',sci:'Bos taurus',grp:'mammal',fb:['Bovidae']},
  {id:'elephant',name:'African elephant',sci:'Loxodonta africana',grp:'mammal',fb:['Elephantidae']},
  {id:'dolphin',name:'Bottlenose dolphin',sci:'Tursiops truncatus',grp:'mammal',fb:['Delphinidae','Cetacea']},
+ {id:'whale',name:'Whale (blue whale)',sci:'Balaenoptera musculus',grp:'mammal',fb:['Balaenoptera','Cetacea']},
  {id:'chicken',name:'Chicken',sci:'Gallus gallus',grp:'bird',fb:['Galliformes']},
+ {id:'peacock',name:'Peacock (Indian peafowl)',sci:'Pavo cristatus',grp:'bird',fb:['Pavo','Phasianidae']},
+ {id:'ostrich',name:'Ostrich',sci:'Struthio camelus',grp:'bird',fb:['Struthio','Palaeognathae']},
+ {id:'parrot',name:'Parrot (budgerigar)',sci:'Melopsittacus undulatus',grp:'bird',fb:['Psittaciformes']},
+ {id:'pigeon',name:'Pigeon',sci:'Columba livia',grp:'bird',fb:['Columbidae']},
+ {id:'crow',name:'Crow (American crow)',sci:'Corvus brachyrhynchos',grp:'bird',fb:['Corvus','Corvidae']},
+ {id:'eagle',name:'Bald eagle',sci:'Haliaeetus leucocephalus',grp:'bird',fb:['Haliaeetus','Accipitridae']},
  {id:'lizard',name:'Lizard (green anole)',sci:'Anolis carolinensis',grp:'reptile',fb:['Squamata']},
+ {id:'iguana',name:'Iguana (green iguana)',sci:'Iguana iguana',grp:'reptile',fb:['Iguanidae','Squamata']},
+ {id:'snake',name:'Snake (Burmese python)',sci:'Python bivittatus',grp:'reptile',fb:['Pythonidae','Serpentes']},
+ {id:'turtle',name:'Turtle (green sea turtle)',sci:'Chelonia mydas',grp:'reptile',fb:['Cheloniidae','Testudines']},
  {id:'frog',name:'Frog (clawed frog)',sci:'Xenopus tropicalis',grp:'amphibian',fb:['Xenopus laevis','Anura']},
+ {id:'salamander',name:'Salamander (axolotl)',sci:'Ambystoma mexicanum',grp:'amphibian',fb:['Ambystoma','Caudata']},
  {id:'zebrafish',name:'Zebrafish',sci:'Danio rerio',grp:'fish',fb:['Cyprinidae']},
+ {id:'shark',name:'Shark (great white)',sci:'Carcharodon carcharias',grp:'fish',fb:['Lamniformes','Elasmobranchii']},
  {id:'grasshopper',name:'Grasshopper',sci:'Schistocerca americana',grp:'insect',fb:['Schistocerca gregaria','Schistocerca','Locusta migratoria','Orthoptera']},
  {id:'fly',name:'Fruit fly',sci:'Drosophila melanogaster',grp:'insect',model:1},
  {id:'bee',name:'Honeybee',sci:'Apis mellifera',grp:'insect',fb:['Apis','Hymenoptera']},
+ {id:'butterfly',name:'Butterfly (monarch)',sci:'Danaus plexippus',grp:'insect',fb:['Danaus','Lepidoptera']},
  {id:'aloe',name:'Aloe vera',sci:'Aloe vera',grp:'plant',fb:['Aloe','Asphodelaceae','Asparagus officinalis','Arabidopsis thaliana']},
  {id:'rice',name:'Rice',sci:'Oryza sativa',grp:'plant',fb:['Oryza','Poaceae']},
  {id:'corn',name:'Corn',sci:'Zea mays',grp:'plant',fb:['Poaceae']},
  {id:'tomato',name:'Tomato',sci:'Solanum lycopersicum',grp:'plant',fb:['Solanum','Solanaceae']},
+ {id:'cabbage',name:'Cabbage',sci:'Brassica oleracea',grp:'plant',fb:['Brassica','Brassicaceae']},
  {id:'sunflower',name:'Sunflower',sci:'Helianthus annuus',grp:'plant',fb:['Asteraceae']},
- {id:'cress',name:'Thale cress',sci:'Arabidopsis thaliana',grp:'plant',model:1}
+ {id:'oak',name:'Oak (English oak)',sci:'Quercus robur',grp:'plant',fb:['Quercus','Fagaceae']},
+ {id:'pine',name:'Pine (loblolly pine)',sci:'Pinus taeda',grp:'plant',fb:['Pinus','Pinaceae']},
+ {id:'maple',name:'Maple (sugar maple)',sci:'Acer saccharum',grp:'plant',fb:['Acer','Sapindaceae']},
+ {id:'cress',name:'Thale cress',sci:'Arabidopsis thaliana',grp:'plant',model:1},
+ {id:'ecoli',name:'E. coli',sci:'Escherichia coli',org:'Escherichia coli str. K-12 substr. MG1655',grp:'other',fb:['Escherichia coli']},
+ {id:'yeast',name:"Baker's yeast",sci:'Saccharomyces cerevisiae',org:'Saccharomyces cerevisiae S288C',grp:'other',fb:['Saccharomyces cerevisiae']}
 ];
-const kindOf=sp=>VERT.has(sp.grp)?'vert':sp.grp;
+const kindOf=sp=>VERT.has(sp.grp)?'vert':(ORGANS[sp.grp]?sp.grp:'other');
 
 /* ---------------- organs ---------------- */
 const ORGANS={
- vert:[['blood','Blood','Carries oxygen, fights germs, heals wounds'],['heart','Heart','The pump that never rests'],['lung','Lungs','Where air meets blood'],['liver','Liver','The body’s chemical factory'],['brain','Brain','Thought, memory and feeling'],['muscle','Muscle','Movement and strength'],['eye','Eye','Turning light into sight'],['skin','Skin','Armor, color and touch'],['kidney','Kidney','The body’s water filter']],
- insect:[['hemolymph','Hemolymph (insect blood)','Green, yellow or clear, never red'],['ibrain','Brain','Navigates, learns and keeps time'],['flight','Flight muscle','One of the busiest tissues in nature'],['gut','Gut','Digests leaves, nectar and more'],['fatbody','Fat body','The insect’s liver and pantry'],['ieye','Compound eye','Thousands of tiny lenses']],
- plant:[['leaf','Leaf','Solar panel and air filter'],['root','Root','Water, minerals and anchoring'],['stem','Stem','Plumbing and support'],['flower','Flower','Color, scent and seeds-to-be'],['seed','Seed','A packed lunch for the next generation']]
+ vert:[['blood','Blood','Carries oxygen, fights germs, heals wounds'],['heart','Heart','The pump that never rests'],['lung','Lungs','Where air meets blood'],['liver','Liver','The body’s chemical factory'],['brain','Brain','Thought, memory and feeling'],['muscle','Muscle','Movement and strength'],['eye','Eye','Turning light into sight'],['skin','Skin','Armor, color and touch'],['kidney','Kidney','The body’s water filter'],['others','Others','Proteins found in almost every living thing']],
+ insect:[['hemolymph','Hemolymph (insect blood)','Green, yellow or clear, never red'],['ibrain','Brain','Navigates, learns and keeps time'],['flight','Flight muscle','One of the busiest tissues in nature'],['gut','Gut','Digests leaves, nectar and more'],['fatbody','Fat body','The insect’s liver and pantry'],['ieye','Compound eye','Thousands of tiny lenses'],['others','Others','Proteins found in almost every living thing']],
+ plant:[['leaf','Leaf','Solar panel and air filter'],['root','Root','Water, minerals and anchoring'],['stem','Stem','Plumbing and support'],['flower','Flower','Color, scent and seeds-to-be'],['seed','Seed','A packed lunch for the next generation'],['others','Others','Proteins found in almost every living thing']],
+ other:[['cell','Whole cell','Everything a single cell needs to live'],['others','Others','Proteins found in almost every living thing']]
 };
 
 /* ---------------- proteins: name|what it does|gene symbols|title keywords (alternatives ;)|exclude words ---------------- */
 const PROT={
+others:`HSP70 chaperone|Helps other proteins fold, especially when a cell gets too hot|HSPA8|heat shock cognate 71 kDa protein;heat shock 70 kDa protein;chaperone protein DnaK|binding,interacting,organizing,like
+HSP60 chaperonin|A barrel-shaped helper that gives proteins a safe place to fold|HSPD1|60 kDa heat shock protein;chaperonin GroEL;60 kDa chaperonin|co-chaperonin
+Elongation factor 1-alpha (EF-Tu)|Brings each amino acid to the ribosome while proteins are built|EEF1A1|elongation factor 1-alpha;elongation factor Tu|binding,like,kinase,methyltransferase,lysine
+ATP synthase beta|Part of the spinning turbine that makes ATP, the cell’s energy currency|ATP5F1B|ATP synthase subunit beta;ATP synthase F1 subunit beta|assembly
+GAPDH|A key step in breaking down sugar for energy|GAPDH|glyceraldehyde-3-phosphate dehydrogenase|like,NADP,non-phosphorylating
+Enolase|Another step of sugar breakdown, shared by bacteria, plants and people|ENO1|alpha-enolase;enolase|like,binding,phosphatase,methylthio
+Triosephosphate isomerase|A “perfect enzyme” that works as fast as molecules can meet|TPI1|triosephosphate isomerase
+Superoxide dismutase|Neutralizes harmful oxygen radicals|SOD1|superoxide dismutase|chaperone
+RAD51 / RecA|Repairs broken DNA by copying from a matching strand|RAD51|DNA repair protein RAD51;recombinase RecA;protein RecA|like,paralog,associated,interacting,inhibitor,regulator
+Adenylate kinase|Balances the cell’s energy molecules ATP, ADP and AMP|AK1|adenylate kinase|domain,like
+Cytochrome c|Passes electrons in the power plant; a classic for building family trees of life (not in bacteria)|CYCS,CYC|cytochrome c|oxidase,reductase,peroxidase,lyase,biogenesis,maturation,family,type,assembly,class,synthase,subunit,c-type,551,553
+Ubiquitin|A tiny tag that marks old proteins for recycling; almost unchanged from yeast to humans (not in bacteria)|UBB|polyubiquitin;polyubiquitin-B|ligase,hydrolase,conjugating,activating,specific,protease,interacting,binding,domain,like
+Histone H4|The spool DNA wraps around; one of the least-changed proteins in evolution (not in bacteria)|H4C1|histone H4|methyltransferase,acetyltransferase,deacetylase,chaperone,demethylase,lysine,like,transcription,binding,variant
+Histone H3|Another DNA spool protein whose tags help switch genes on and off (not in bacteria)|H3C1|histone H3|methyltransferase,acetyltransferase,deacetylase,chaperone,demethylase,lysine,like,binding,variant,centromeric
+Actin|A building block of the cell’s skeleton and of muscle|ACTB|actin|related,binding,depolymerizing,interacting,capping,like,filament,regulator,nucleation,bundling,actinin,associated,anchoring
+Beta-tubulin|Builds the tracks that pull chromosomes apart when cells divide|TUBB|tubulin beta chain;tubulin beta|specific,folding,cofactor,polyglutamylase,tyrosine,ligase,like
+Calmodulin|A calcium messenger with almost the same sequence in animals and plants (not in bacteria)|CALM1|calmodulin|binding,kinase,like,dependent,regulated,interacting,activator
+Citrate synthase|The first step of the citric acid (Krebs) cycle|CS|citrate synthase|like,lysine,methyl
+Thioredoxin|A small protein that repairs damage from oxygen|TXN|thioredoxin|reductase,domain,like,interacting,peroxidase,related,dependent,glutathione
+Glutamine synthetase|Turns ammonia into the amino acid glutamine|GLUL|glutamine synthetase|adenylyltransferase,like,regulator,regulatory`,
+cell:`RNA polymerase|The machine that reads genes into RNA messages||DNA-directed RNA polymerase subunit beta;DNA-directed RNA polymerase II subunit RPB2|omega,alpha,sigma,binding
+DNA polymerase|Copies all the DNA before a cell divides||DNA polymerase I;DNA polymerase delta catalytic subunit;DNA polymerase III subunit alpha
+DNA gyrase / topoisomerase II|Untangles DNA; a target of antibiotics||DNA gyrase subunit A;DNA topoisomerase 2
+Lac repressor|The famous switch that turns milk-sugar digestion on and off (bacteria)||lactose operon repressor;lac repressor;DNA-binding transcriptional repressor LacI
+Beta-galactosidase|Splits lactose, the sugar in milk (bacteria)||beta-galactosidase|like
+Flagellin|Builds the whip-like tail bacteria use to swim (bacteria)||flagellin|like,methylase,methyltransferase,glycosyltransferase
+Penicillin-binding protein|Builds the bacterial cell wall; the target of penicillin (bacteria)||penicillin-binding protein 1A;penicillin-binding protein 2
+Cell division protein FtsZ|Forms the ring that pinches a bacterium in two (bacteria)||cell division protein FtsZ|interacting,inhibitor
+Outer membrane porin|A pore that lets nutrients into the bacterium (bacteria)||outer membrane porin OmpF;outer membrane porin;porin OmpC|assembly,factor
+Sigma factor RpoD|Tells RNA polymerase where genes begin (bacteria)||RNA polymerase sigma factor RpoD;RNA polymerase sigma factor|anti
+Alcohol dehydrogenase|Makes the alcohol in beer and helps bread rise (yeast)||alcohol dehydrogenase 1;alcohol dehydrogenase|like
+Pyruvate decarboxylase|A key step of fermentation (yeast)||pyruvate decarboxylase|like
+Invertase|Splits table sugar so yeast can eat it (yeast)||invertase;beta-fructofuranosidase
+Alpha-factor mating pheromone|The signal yeast cells use to find a mate (yeast)||mating factor alpha;pheromone alpha factor;alpha-factor pheromone|receptor,transporter
+Chitin synthase|Builds chitin for the yeast cell wall, the same material as insect shells (yeast)||chitin synthase|like,export,regulator
+Hexokinase|The first step in using sugar||hexokinase;glucokinase|like,regulator,regulatory
+Pyruvate kinase|The last energy-making step of sugar breakdown||pyruvate kinase|like
+Catalase|Breaks down hydrogen peroxide||catalase|like
+Ribosomal protein L7/L12|Part of the ribosome’s arm that grabs helpers while proteins are built||50S ribosomal protein L7/L12;60S acidic ribosomal protein P1|like,methyltransferase
+Sugar transporter|Brings glucose into the cell||PTS glucose transporter subunit IIBC;hexose transporter;glucose transporter|like,regulator,sensor`,
 blood:`Hemoglobin beta|The oxygen taxi: carries oxygen inside red blood cells|HBB|hemoglobin subunit beta;hemoglobin beta
 Hemoglobin alpha|Hemoglobin’s partner chain; two alphas and two betas make one oxygen carrier|HBA1,HBAA,HBA|hemoglobin subunit alpha;hemoglobin alpha
 Serum albumin|The most common blood protein; ferries hormones and keeps fluid inside vessels|ALB|albumin
@@ -2696,11 +2774,254 @@ const STOPS=[[233,162,59],[229,96,63],[196,64,120],[61,111,194]];
 const AACOL={};
 KD.split('').forEach((a,i)=>{const t=i/19*(STOPS.length-1),k=Math.min(STOPS.length-2,Math.floor(t)),f=t-k;const c=STOPS[k].map((v,j)=>Math.round(v+(STOPS[k+1][j]-v)*f));AACOL[a]=`rgb(${c})`});
 
+/* ---------------- languages ---------------- */
+const LANGS=[['en','English'],['zh','中文'],['fr','Français'],['es','Español']];
+const EN={
+ tTitle:"The 20-note alphabet",tSub:"Oily amino acids sing low, water-loving ones sing high. Choose a protein below to compose.",pasteLinkTxt:"Open NCBI Protein",
+ all:"All",noMatch:"No match. You can add it below.",gills:"Fish breathe with gills, so pick another organ.",orgFor:"for {sp}",gene:"Gene {g}",
+ pMore:"Show 10 different proteins",pBack:"Back to the first 10",pPage:"Proteins {a}–{b} of {n}",pEmpty:"Pick an organ to see ten proteins that work there.",
+ play:"Play",pause:"Pause",playDuet:"Play duet",pauseDuet:"Pause duet",
+ searching:"Searching NCBI Protein for {p} in {o}…",downloading:"Downloading {acc} from NCBI…",uniprot:"Trying UniProt for {p} in {o}…",
+ found:"Found {acc} · {n} amino acids",foundRel:" from {o}, the closest available relative",
+ uniNote:"NCBI could not be reached from this page, so this sequence came from UniProt, which mirrors the same records.",
+ none:"NCBI has no {p} record for {sp} or its close relatives yet. Try another protein, or <a href='{link}' target='_blank' rel='noopener'>search NCBI yourself</a> and paste a sequence.",
+ blocked:"This page could not reach NCBI ({e}). Check your connection, or <a href='{link}' target='_blank' rel='noopener'>open the search on NCBI</a>, copy the FASTA text and use “{paste}”.",
+ pasteBad:"That does not look like a protein sequence. Paste at least 10 amino acid letters.",pasteOk:"Using your pasted sequence: {n} amino acids.",
+ pastedMeta:"Your pasted sequence.",closest:"<b>closest available relative</b>: no record was found for {sci} itself",
+ pasteLinkSearch:"Open this search on NCBI Protein",
+ fAA:"amino acids",fLen:"length of piece",fTempo:"tempo",fPlays:"sequence plays",fTimes:"{n} times",fPlayed:"amino acids played",fFirst:"first {n}",fAll:"all",fHeld:"longest held note",fHeldAt:"({aa}, position {i})",fNone:"none",
+ dId:"identical amino acids",dSim:"identical or similar positions",dCols:"aligned positions",dLen:"length of duet",
+ soloSub:"{inst} · {bpm} BPM · {n} amino acids",duetTitle:"{p}: {a} and {b}",duetTitle2:"{a} and {b}",duetSub:"Duet · A violin, B flute · {pct}% identical · {bpm} BPM",
+ empty:"Empty",slotA:"Load a protein in Step 4, then press “Use as A”.",slotB:"Press “Use as B”, or fetch the same protein from another species below.",
+ tagA:"A · violin",tagB:"B · flute",loadAFirst:"Load A first",nAA:"{n} amino acids",
+ violin:"Violin",flute:"Flute",low:"Low · oily (hydrophobic)",high:"High · water-loving (hydrophilic)",
+ vWhat:"{list} · a square video, ready for Facebook",and:" and ",vWhole:"Whole piece · {t}",compSound:"Composing the sound… {p}%",making:"Making the video… {p}%",
+ recording:"Recording in real time… {a} of {b}. Keep this tab open.",saveV:"Save video ({mb} MB)",
+ readyMp4:"Your video is ready. On a phone, tap Share and pick Facebook, or Save Video to keep it in your photos.",
+ readyWebm:"Your video is ready. This browser could only make a WebM file; Facebook accepts it, but for an MP4 that plays everywhere use Chrome, Edge or Safari.",
+ vErr:"Sorry, the video could not be made: {e}. Try Chrome or Edge on a computer.",picErr:"That picture could not be opened. Try a JPG or PNG.",
+ noVideo:"This browser cannot make videos. Try Chrome, Edge or Safari.",
+ subDuet:"A two-protein duet",subSolo:"Protein music",made:"Made with AminoAria  ·  created by Pengfei Song",unison:"unison",shareText:"Protein music made with AminoAria"
+};
+const TR={
+zh:{
+ tag:"每一种蛋白质都有自己的歌。选择一种生物、一个器官和一种蛋白质，聆听它真实的氨基酸序列在小提琴或长笛上奏响。",by:"作者：Pengfei Song",
+ tTitle:"20 个音符的字母表",tSub:"疏水（“油性”）的氨基酸唱低音，亲水的氨基酸唱高音。在下方选择一种蛋白质来作曲。",
+ stop:"停止",dlMid:"下载 .mid",mkVid:"制作视频",
+ navHow:"使用说明",navSpecies:"物种",navOrgan:"器官",navProtein:"蛋白质",navListen:"聆听",navDuet:"二重奏",navAbout:"关于",
+ howSum:"AminoAria 使用说明",
+ howList:"<li><b>选择物种。</b>点选一种动物或植物，或按名称搜索。用筛选按钮查看哺乳动物、鸟类、昆虫、植物等。</li><li><b>选择器官。</b>每类生物都有自己的器官列表。选择“其他”，可以看到几乎所有生物都有的蛋白质。</li><li><b>选择蛋白质。</b>页面会列出 10 种蛋白质，并简要说明它们的作用。点“换 10 种蛋白质”可以看更多。蛋白质名称和说明为英文。</li><li><b>聆听。</b>AminoAria 从 NCBI 下载真实的序列并把它变成音乐。按“播放”，选择小提琴或长笛和曲风，然后下载音乐（.mid）或制作视频（.mp4）分享。</li><li><b>制作二重奏。</b>按“设为 A”，再载入第二种蛋白质并按“设为 B”，或从另一个物种获取同一种蛋白质。两者相同的氨基酸会齐声同奏。</li><li><b>如果下载失败，</b>请打开第 4 步中的“从 NCBI 粘贴 FASTA 序列”，按照那里的步骤操作。</li>",
+ step1:"第 1 步",step2:"第 2 步",step3:"第 3 步",step4:"第 4 步",step5:"第 5 步",
+ hSpecies:"选择物种",spSearch:"搜索，例如：老虎",addSum:"添加列表中没有的物种",addName:"常用名",addSci:"学名",addKind:"类别",
+ kindV:"脊椎动物",kindI:"昆虫",kindP:"植物",kindO:"微生物或其他",addBtn:"添加物种",
+ hOrgan:"选择器官",orgEmpty:"请先选择物种。",hProtein:"选择蛋白质",pEmpty:"选择一个器官，查看在那里工作的十种蛋白质。",pNote:"蛋白质名称和说明为英文。",
+ hListen:"聆听你的蛋白质",lTitle0:"还没有选择蛋白质",lMeta0:"选择物种、器官和蛋白质，AminoAria 会从 NCBI Protein 数据库获取它的序列。",
+ play:"播放",pause:"暂停",mkVid2:"制作视频 (.mp4)",useA:"设为 A",useB:"设为 B",
+ pasteSum:"从 NCBI 粘贴 FASTA 序列",pasteIntro:"如果自动下载不成功，或想为任意蛋白质作曲，可以用这个方法。",
+ pasteLinkTxt:"打开 NCBI Protein",pasteLinkSearch:"在 NCBI Protein 打开这个搜索",
+ pasteS1:"。选好上面的蛋白质后，这个链接会直接在你选的物种中搜索它。你也可以在 NCBI 的搜索框里输入英文关键词，例如 <i>hemoglobin beta tiger</i>。",
+ pasteS2:"点开一个结果。编号以 NP_ 或 XP_ 开头的是经过整理的 RefSeq 记录。跳过标有 “partial”（不完整）的记录。",
+ pasteS3:"在记录页面顶部附近，点击 <b>FASTA</b>。页面会变成以 “&gt;” 开头的一行，后面是氨基酸字母。",
+ pasteS4:"选中从 “&gt;” 到最后一个字母的全部内容并复制（Ctrl+C，Mac 上用 ⌘+C；手机上长按选择）。",
+ pasteS5:"把它粘贴到下面的框里，然后按 <b>用粘贴的序列作曲</b>。如果要做二重奏，再按“设为 A”或“设为 B”。",
+ pasteName:"名称（可选）",pasteGo:"用粘贴的序列作曲",
+ sound:"声音",violin:"小提琴",flute:"长笛",moodL:"曲风",moodMajor:"明亮（D 大调）",moodMinor:"忧郁（d 小调）",moodDorian:"民谣（D 多利亚调式）",
+ lenL:"长度",len2:"约 2 分钟",lenFull:"整个蛋白质",accL:"竖琴和大提琴伴奏",legendH:"每个氨基酸对应的音符",
+ hDuet:"双蛋白二重奏",duetHint:"A 用小提琴演奏，B 用长笛演奏。进化保留了相同氨基酸的位置，它们会齐声同奏。",
+ qLabel:"与 A 相同的蛋白质，来自",qGo:"获取为 B",playDuet:"播放二重奏",pauseDuet:"暂停二重奏",dlDuet:"下载二重奏 .mid",mkDuetVid:"制作二重奏视频 (.mp4)",swap:"交换 A 和 B",
+ aboutH:"听得见的生物学",
+ pitch1:"在每一种生物的每一个细胞里，蛋白质都是用仅仅二十种氨基酸写成的。老虎的心跳、青蛙的皮肤、芦荟叶里的凝胶，都依赖这些长达数百甚至数千个字母的序列。",
+ pitch2:"AminoAria 从 NCBI Protein 数据库读取这些真实的序列，并把它们变成音乐。怕水的“油性”氨基酸唱低音，带电荷、亲水的氨基酸升到高处。同一个氨基酸重复出现时，音符就会延长。每首曲子都保持在调内，并逐小节配上和声，所以你听到的，就是这个分子本身的声音。",
+ pitch3:"然后让两个物种一起演奏。进化在数百万年里保留下相同氨基酸的地方，小提琴和长笛会同声齐奏；生命走上不同道路的地方，它们会分开。生物学不只是要背的知识，也是可以聆听的东西。",
+ sig:"—— Pengfei Song，AminoAria 的创作者",howH:"音乐是怎样生成的",
+ howMusic:"<li><b>每个氨基酸一个音。</b>20 种氨基酸按 Kyte–Doolittle 亲疏水性标度排序，依次对应 D 调音阶中连续的 20 个音，从 D4 到 B6。</li><li><b>重复就延长。</b>连续两个或更多相同的氨基酸会合成一个更长的音。</li><li><b>始终在调内。</b>每个音都属于所选的音阶，和声程序会为每个小节挑选最贴合旋律的和弦。</li><li><b>大约两分钟。</b>速度会根据蛋白质的长度调整。短的蛋白质会重复，伴奏逐渐丰富；很长的蛋白质只演奏前 600 个氨基酸，也可以选择“整个蛋白质”。</li><li><b>双蛋白二重奏。</b>两条序列先做比对（Needleman–Wunsch 算法），相对应的位置同时演奏，缺口处休止。</li><li><b>真实数据。</b>序列通过 E-utilities 实时来自 NCBI Protein，优先使用整理过的 RefSeq 记录。如果某个物种没有记录，AminoAria 会使用最近的亲缘物种，并会注明。</li>",
+ vTitle:"制作视频",picL:"顶部图片（可选）",picClear:"移除图片",vLenL:"长度",vWholeO:"整首",v60:"前 60 秒",v30:"前 30 秒",vSizeL:"尺寸",vSharp:"清晰 · 1080 × 1080",vFast:"更快 · 720 × 720",vGo:"生成视频",vShare:"分享…",vSaveO:"保存视频",vClose:"关闭",
+ footer:"AminoAria · 作者 Pengfei Song · 蛋白质序列来自美国国家医学图书馆的 NCBI Protein 数据库。NCBI 与 AminoAria 无关联；请参阅 <a href='https://www.ncbi.nlm.nih.gov/home/about/policies/' target='_blank' rel='noopener'>NCBI 免责声明和版权说明</a>。音乐文件是标准 MIDI（.mid）格式，可以用 GarageBand、MuseScore、FL Studio 等大多数音乐软件打开。",
+ all:"全部",noMatch:"没有找到。你可以在下面添加。",gills:"鱼用鳃呼吸，请选择其他器官。",orgFor:"物种：{sp}",gene:"基因 {g}",
+ pMore:"换 10 种蛋白质",pBack:"回到前 10 种",pPage:"第 {a}–{b} 种，共 {n} 种",playDuet:"播放二重奏",
+ searching:"正在 NCBI Protein 中搜索 {o} 的 {p}…",downloading:"正在从 NCBI 下载 {acc}…",uniprot:"正在 UniProt 中查找 {o} 的 {p}…",
+ found:"找到 {acc} · {n} 个氨基酸",foundRel:"，来自最近的亲缘物种 {o}",uniNote:"本页面无法连接 NCBI，所以这条序列来自 UniProt，它收录了相同的记录。",
+ none:"NCBI 目前还没有 {sp} 或其近亲的 {p} 记录。试试别的蛋白质，或<a href='{link}' target='_blank' rel='noopener'>自己在 NCBI 搜索</a>后粘贴序列。",
+ blocked:"本页面无法连接 NCBI（{e}）。请检查网络连接，或<a href='{link}' target='_blank' rel='noopener'>在 NCBI 打开这个搜索</a>，复制 FASTA 文本，然后使用“{paste}”。",
+ pasteBad:"这看起来不像蛋白质序列。请至少粘贴 10 个氨基酸字母。",pasteOk:"正在使用你粘贴的序列：{n} 个氨基酸。",pastedMeta:"你粘贴的序列。",
+ closest:"<b>最近的亲缘物种</b>：没有找到 {sci} 本身的记录",
+ fAA:"个氨基酸",fLen:"曲长",fTempo:"速度",fPlays:"序列演奏次数",fTimes:"{n} 次",fPlayed:"演奏的氨基酸",fFirst:"前 {n} 个",fAll:"全部",fHeld:"最长的延音",fHeldAt:"（{aa}，第 {i} 位）",fNone:"无",
+ dId:"相同的氨基酸",dSim:"相同或相似的位置",dCols:"比对后的位置数",dLen:"二重奏时长",
+ soloSub:"{inst} · {bpm} BPM · {n} 个氨基酸",duetTitle:"{p}：{a} 和 {b}",duetTitle2:"{a} 和 {b}",duetSub:"二重奏 · A 小提琴，B 长笛 · {pct}% 相同 · {bpm} BPM",
+ empty:"空",slotA:"在第 4 步载入一种蛋白质，然后按“设为 A”。",slotB:"按“设为 B”，或在下方从另一个物种获取同一种蛋白质。",
+ tagA:"A · 小提琴",tagB:"B · 长笛",loadAFirst:"请先设置 A",nAA:"{n} 个氨基酸",low:"低音 · 油性（疏水）",high:"高音 · 亲水",
+ vWhat:"{list} · 正方形视频，可直接发到 Facebook",and:" 和 ",vWhole:"整首 · {t}",compSound:"正在合成声音… {p}%",making:"正在生成视频… {p}%",
+ recording:"正在实时录制… {a} / {b}。请保持此页面打开。",saveV:"保存视频（{mb} MB）",
+ readyMp4:"视频已生成。在手机上点“分享”并选择 Facebook，或选择“存储视频”保存到相册。",
+ readyWebm:"视频已生成。这个浏览器只能生成 WebM 文件；Facebook 可以接受，但想要到处都能播放的 MP4，请使用 Chrome、Edge 或 Safari。",
+ vErr:"抱歉，视频生成失败：{e}。请在电脑上用 Chrome 或 Edge 试试。",picErr:"无法打开这张图片，请换成 JPG 或 PNG 格式。",noVideo:"这个浏览器无法生成视频。请使用 Chrome、Edge 或 Safari。",
+ subDuet:"双蛋白二重奏",subSolo:"蛋白质音乐",made:"用 AminoAria 制作  ·  作者 Pengfei Song",unison:"齐奏",shareText:"用 AminoAria 制作的蛋白质音乐",
+ g_mammal:"哺乳动物",g_bird:"鸟类",g_reptile:"爬行动物",g_amphibian:"两栖动物",g_fish:"鱼类",g_insect:"昆虫",g_plant:"植物",g_other:"其他"
+},
+fr:{
+ tag:"Chaque protéine a sa chanson. Choisissez un être vivant, un organe et une protéine, et écoutez sa véritable séquence d’acides aminés jouée au violon ou à la flûte.",by:"Créé par Pengfei Song",
+ tTitle:"L’alphabet en 20 notes",tSub:"Les acides aminés huileux chantent grave, ceux qui aiment l’eau chantent aigu. Choisissez une protéine ci-dessous pour composer.",
+ stop:"Arrêter",dlMid:"Télécharger .mid",mkVid:"Créer une vidéo",
+ navHow:"Mode d’emploi",navSpecies:"Espèce",navOrgan:"Organe",navProtein:"Protéine",navListen:"Écouter",navDuet:"Duo",navAbout:"À propos",
+ howSum:"Comment utiliser AminoAria",
+ howList:"<li><b>Choisissez une espèce.</b> Touchez un animal ou une plante, ou cherchez par nom. Les filtres affichent les mammifères, les oiseaux, les insectes, les plantes, etc.</li><li><b>Choisissez un organe.</b> Chaque forme de vie a sa propre liste. Choisissez « Autres » pour des protéines présentes chez presque tous les êtres vivants.</li><li><b>Choisissez une protéine.</b> Vous verrez 10 protéines, chacune avec une courte note sur son rôle. Touchez « Voir 10 autres protéines » pour en voir plus. Les noms et descriptions des protéines sont en anglais.</li><li><b>Écoutez.</b> AminoAria télécharge la vraie séquence depuis NCBI et la transforme en musique. Appuyez sur Lecture, choisissez violon ou flûte et une ambiance, puis téléchargez la musique (.mid) ou créez une vidéo (.mp4) à partager.</li><li><b>Créez un duo.</b> Appuyez sur « Utiliser comme A », chargez une deuxième protéine et appuyez sur « Utiliser comme B », ou récupérez la même protéine chez une autre espèce. Là où les deux partagent un acide aminé, elles jouent à l’unisson.</li><li><b>Si le téléchargement échoue,</b> ouvrez « Coller une séquence FASTA depuis NCBI » à l’étape 4 et suivez les instructions.</li>",
+ step1:"Étape 1",step2:"Étape 2",step3:"Étape 3",step4:"Étape 4",step5:"Étape 5",
+ hSpecies:"Choisissez une espèce",spSearch:"Rechercher, p. ex. tigre",addSum:"Ajouter une espèce absente de la liste",addName:"Nom courant",addSci:"Nom scientifique",addKind:"Type",
+ kindV:"Animal vertébré",kindI:"Insecte",kindP:"Plante",kindO:"Microbe ou autre",addBtn:"Ajouter l’espèce",
+ hOrgan:"Choisissez un organe",orgEmpty:"Choisissez d’abord une espèce.",hProtein:"Choisissez une protéine",pEmpty:"Choisissez un organe pour voir dix protéines qui y travaillent.",pNote:"Les noms et descriptions des protéines sont en anglais.",
+ hListen:"Écoutez votre protéine",lTitle0:"Pas encore de protéine",lMeta0:"Choisissez une espèce, un organe et une protéine. AminoAria récupérera sa séquence dans la base NCBI Protein.",
+ play:"Lecture",pause:"Pause",mkVid2:"Créer une vidéo (.mp4)",useA:"Utiliser comme A",useB:"Utiliser comme B",
+ pasteSum:"Coller une séquence FASTA depuis NCBI",pasteIntro:"Utilisez ceci si le téléchargement automatique ne marche pas, ou pour composer la protéine de votre choix.",
+ pasteLinkTxt:"Ouvrir NCBI Protein",pasteLinkSearch:"Ouvrir cette recherche sur NCBI Protein",
+ pasteS1:". Une fois une protéine choisie plus haut, ce lien la recherche déjà chez votre espèce. Vous pouvez aussi taper des mots en anglais comme <i>hemoglobin beta tiger</i> dans la recherche NCBI.",
+ pasteS2:"Cliquez sur un résultat. Les fiches dont le numéro commence par NP_ ou XP_ sont les fiches RefSeq vérifiées. Évitez celles marquées « partial » (partielles).",
+ pasteS3:"En haut de la fiche, cliquez sur <b>FASTA</b>. La page affiche une ligne commençant par « &gt; » suivie des lettres des acides aminés.",
+ pasteS4:"Sélectionnez tout, du « &gt; » jusqu’à la dernière lettre, et copiez (Ctrl+C, ou ⌘+C sur Mac).",
+ pasteS5:"Collez-la dans la zone ci-dessous et appuyez sur <b>Composer à partir du texte collé</b>. Pour un duo, appuyez ensuite sur « Utiliser comme A » ou « Utiliser comme B ».",
+ pasteName:"Nom (facultatif)",pasteGo:"Composer à partir du texte collé",
+ sound:"Son",violin:"Violon",flute:"Flûte",moodL:"Ambiance",moodMajor:"Lumineux (ré majeur)",moodMinor:"Mélancolique (ré mineur)",moodDorian:"Folk (ré dorien)",
+ lenL:"Durée",len2:"Environ 2 minutes",lenFull:"Protéine entière",accL:"Accompagnement harpe et violoncelle",legendH:"Quelle note pour quel acide aminé",
+ hDuet:"Duo de deux protéines",duetHint:"A joue au violon, B à la flûte. Là où l’évolution a gardé le même acide aminé, ils chantent à l’unisson.",
+ qLabel:"Même protéine que A, chez",qGo:"Récupérer comme B",playDuet:"Écouter le duo",pauseDuet:"Mettre le duo en pause",dlDuet:"Télécharger le duo .mid",mkDuetVid:"Créer la vidéo du duo (.mp4)",swap:"Inverser A et B",
+ aboutH:"La biologie qui s’écoute",
+ pitch1:"Dans chaque cellule de chaque être vivant, les protéines sont écrites avec un alphabet de seulement vingt acides aminés. Le battement de cœur d’un tigre, la peau d’une grenouille, le gel d’une feuille d’aloès : tout dépend de ces chaînes de lettres, longues de centaines ou de milliers de caractères.",
+ pitch2:"AminoAria lit ces vraies séquences dans la base de données NCBI Protein et les transforme en musique. Les acides aminés huileux, qui fuient l’eau, chantent grave. Ceux qui sont chargés et aiment l’eau montent vers l’aigu. Quand un acide aminé se répète, sa note se prolonge. Chaque morceau reste dans la tonalité et est harmonisé mesure par mesure : ce que vous entendez, c’est la molécule elle-même qui prend la parole.",
+ pitch3:"Puis faites jouer deux espèces ensemble. Là où l’évolution a gardé le même acide aminé pendant des millions d’années, violon et flûte se rejoignent à l’unisson. Là où la vie a pris un autre chemin, ils se séparent. La biologie n’est pas seulement quelque chose à mémoriser. C’est aussi quelque chose à écouter.",
+ sig:"— Pengfei Song, créateur d’AminoAria",howH:"Comment la musique est créée",
+ howMusic:"<li><b>Une note par acide aminé.</b> Les 20 acides aminés sont classés selon l’échelle d’hydropathie de Kyte–Doolittle et reçoivent 20 notes consécutives d’une gamme de ré, de ré4 à si6.</li><li><b>Les répétitions durent.</b> Deux acides aminés identiques ou plus à la suite forment une seule note plus longue.</li><li><b>Toujours dans la tonalité.</b> Chaque note appartient à la gamme choisie, et un harmoniseur choisit pour chaque mesure l’accord qui convient le mieux à la mélodie.</li><li><b>Environ deux minutes.</b> Le tempo s’adapte à la longueur de la protéine. Les protéines courtes se répètent et l’accompagnement s’enrichit ; les très longues jouent leurs 600 premiers acides aminés, sauf si vous choisissez « Protéine entière ».</li><li><b>Duo de deux protéines.</b> Les deux séquences sont alignées (Needleman–Wunsch) : les positions correspondantes jouent au même moment et les trous restent silencieux.</li><li><b>De vraies données.</b> Les séquences viennent en direct de NCBI Protein via E-utilities, en privilégiant les fiches RefSeq vérifiées. Si une espèce n’a pas de fiche, AminoAria utilise son plus proche parent disponible et l’indique.</li>",
+ vTitle:"Créer une vidéo",picL:"Image en haut (facultatif)",picClear:"Retirer l’image",vLenL:"Durée",vWholeO:"Morceau entier",v60:"60 premières secondes",v30:"30 premières secondes",vSizeL:"Taille",vSharp:"Net · 1080 × 1080",vFast:"Plus rapide · 720 × 720",vGo:"Créer la vidéo",vShare:"Partager…",vSaveO:"Enregistrer la vidéo",vClose:"Fermer",
+ footer:"AminoAria · créé par Pengfei Song · Séquences de protéines issues de la base NCBI Protein, National Library of Medicine. NCBI n’est pas affilié à AminoAria ; voir <a href='https://www.ncbi.nlm.nih.gov/home/about/policies/' target='_blank' rel='noopener'>l’avertissement et la notice de droits d’auteur de NCBI</a>. Les fichiers de musique sont au format MIDI standard (.mid) et s’ouvrent dans GarageBand, MuseScore, FL Studio et la plupart des logiciels de musique.",
+ all:"Tous",noMatch:"Aucun résultat. Vous pouvez l’ajouter ci-dessous.",gills:"Les poissons respirent avec des branchies : choisissez un autre organe.",orgFor:"pour : {sp}",gene:"Gène {g}",
+ pMore:"Voir 10 autres protéines",pBack:"Revenir aux 10 premières",pPage:"Protéines {a} à {b} sur {n}",
+ searching:"Recherche de {p} chez {o} dans NCBI Protein…",downloading:"Téléchargement de {acc} depuis NCBI…",uniprot:"Essai sur UniProt pour {p} chez {o}…",
+ found:"Trouvé : {acc} · {n} acides aminés",foundRel:", chez {o}, le plus proche parent disponible",uniNote:"NCBI est injoignable depuis cette page ; cette séquence vient donc d’UniProt, qui reprend les mêmes fiches.",
+ none:"NCBI n’a pas encore de fiche {p} pour {sp} ni ses proches parents. Essayez une autre protéine, ou <a href='{link}' target='_blank' rel='noopener'>cherchez vous-même sur NCBI</a> et collez une séquence.",
+ blocked:"Cette page n’a pas pu joindre NCBI ({e}). Vérifiez votre connexion, ou <a href='{link}' target='_blank' rel='noopener'>ouvrez la recherche sur NCBI</a>, copiez le texte FASTA et utilisez « {paste} ».",
+ pasteBad:"Cela ne ressemble pas à une séquence de protéine. Collez au moins 10 lettres d’acides aminés.",pasteOk:"Séquence collée utilisée : {n} acides aminés.",pastedMeta:"Votre séquence collée.",
+ closest:"<b>plus proche parent disponible</b> : aucune fiche trouvée pour {sci} lui-même",
+ fAA:"acides aminés",fLen:"durée du morceau",fTempo:"tempo",fPlays:"passages de la séquence",fTimes:"{n} fois",fPlayed:"acides aminés joués",fFirst:"les {n} premiers",fAll:"tous",fHeld:"note tenue la plus longue",fHeldAt:"({aa}, position {i})",fNone:"aucune",
+ dId:"acides aminés identiques",dSim:"positions identiques ou proches",dCols:"positions alignées",dLen:"durée du duo",
+ soloSub:"{inst} · {bpm} BPM · {n} acides aminés",duetTitle:"{p} : {a} et {b}",duetTitle2:"{a} et {b}",duetSub:"Duo · A violon, B flûte · {pct} % identiques · {bpm} BPM",
+ empty:"Vide",slotA:"Chargez une protéine à l’étape 4, puis appuyez sur « Utiliser comme A ».",slotB:"Appuyez sur « Utiliser comme B », ou récupérez la même protéine chez une autre espèce ci-dessous.",
+ tagA:"A · violon",tagB:"B · flûte",loadAFirst:"Chargez d’abord A",nAA:"{n} acides aminés",low:"Grave · huileux (hydrophobe)",high:"Aigu · aime l’eau (hydrophile)",
+ vWhat:"{list} · vidéo carrée, prête pour Facebook",and:" et ",vWhole:"Morceau entier · {t}",compSound:"Composition du son… {p} %",making:"Création de la vidéo… {p} %",
+ recording:"Enregistrement en temps réel… {a} sur {b}. Gardez cet onglet ouvert.",saveV:"Enregistrer la vidéo ({mb} Mo)",
+ readyMp4:"Votre vidéo est prête. Sur un téléphone, touchez Partager et choisissez Facebook, ou Enregistrer la vidéo pour la garder dans vos photos.",
+ readyWebm:"Votre vidéo est prête. Ce navigateur ne peut créer qu’un fichier WebM ; Facebook l’accepte, mais pour un MP4 lisible partout, utilisez Chrome, Edge ou Safari.",
+ vErr:"Désolé, la vidéo n’a pas pu être créée : {e}. Essayez Chrome ou Edge sur un ordinateur.",picErr:"Impossible d’ouvrir cette image. Essayez un JPG ou un PNG.",noVideo:"Ce navigateur ne peut pas créer de vidéo. Essayez Chrome, Edge ou Safari.",
+ subDuet:"Un duo de deux protéines",subSolo:"Musique de protéine",made:"Créé avec AminoAria  ·  par Pengfei Song",unison:"unisson",shareText:"Musique de protéine créée avec AminoAria",
+ g_mammal:"Mammifères",g_bird:"Oiseaux",g_reptile:"Reptiles",g_amphibian:"Amphibiens",g_fish:"Poissons",g_insect:"Insectes",g_plant:"Plantes",g_other:"Autres"
+},
+es:{
+ tag:"Cada proteína tiene su canción. Elige un ser vivo, un órgano y una proteína, y escucha su verdadera secuencia de aminoácidos tocada con violín o flauta.",by:"Creado por Pengfei Song",
+ tTitle:"El alfabeto de 20 notas",tSub:"Los aminoácidos aceitosos cantan grave y los que aman el agua cantan agudo. Elige una proteína abajo para componer.",
+ stop:"Detener",dlMid:"Descargar .mid",mkVid:"Crear video",
+ navHow:"Cómo usar",navSpecies:"Especie",navOrgan:"Órgano",navProtein:"Proteína",navListen:"Escuchar",navDuet:"Dúo",navAbout:"Acerca de",
+ howSum:"Cómo usar AminoAria",
+ howList:"<li><b>Elige una especie.</b> Toca un animal o una planta, o busca por nombre. Los filtros muestran mamíferos, aves, insectos, plantas y más.</li><li><b>Elige un órgano.</b> Cada forma de vida tiene su propia lista. Elige «Otros» para ver proteínas que tienen casi todos los seres vivos.</li><li><b>Elige una proteína.</b> Verás 10 proteínas con una nota breve sobre lo que hace cada una. Toca «Ver otras 10 proteínas» para ver más. Los nombres y descripciones de las proteínas están en inglés.</li><li><b>Escucha.</b> AminoAria descarga la secuencia real de NCBI y la convierte en música. Pulsa Reproducir, elige violín o flauta y un estilo, y luego descarga la música (.mid) o crea un video (.mp4) para compartir.</li><li><b>Haz un dúo.</b> Pulsa «Usar como A», carga una segunda proteína y pulsa «Usar como B», o trae la misma proteína de otra especie. Donde las dos comparten un aminoácido, suenan al unísono.</li><li><b>Si la descarga falla,</b> abre «Pegar una secuencia FASTA de NCBI» en el paso 4 y sigue los pasos.</li>",
+ step1:"Paso 1",step2:"Paso 2",step3:"Paso 3",step4:"Paso 4",step5:"Paso 5",
+ hSpecies:"Elige una especie",spSearch:"Buscar, p. ej. tigre",addSum:"Añadir una especie que no está en la lista",addName:"Nombre común",addSci:"Nombre científico",addKind:"Tipo",
+ kindV:"Animal vertebrado",kindI:"Insecto",kindP:"Planta",kindO:"Microbio u otro",addBtn:"Añadir especie",
+ hOrgan:"Elige un órgano",orgEmpty:"Primero elige una especie.",hProtein:"Elige una proteína",pEmpty:"Elige un órgano para ver diez proteínas que trabajan allí.",pNote:"Los nombres y descripciones de las proteínas están en inglés.",
+ hListen:"Escucha tu proteína",lTitle0:"Todavía no hay proteína",lMeta0:"Elige una especie, un órgano y una proteína. AminoAria obtendrá su secuencia de la base de datos NCBI Protein.",
+ play:"Reproducir",pause:"Pausa",mkVid2:"Crear video (.mp4)",useA:"Usar como A",useB:"Usar como B",
+ pasteSum:"Pegar una secuencia FASTA de NCBI",pasteIntro:"Úsalo si la descarga automática no funciona, o para componer cualquier proteína que quieras.",
+ pasteLinkTxt:"Abrir NCBI Protein",pasteLinkSearch:"Abrir esta búsqueda en NCBI Protein",
+ pasteS1:". Después de elegir una proteína arriba, este enlace ya la busca en tu especie. También puedes escribir palabras en inglés como <i>hemoglobin beta tiger</i> en el buscador de NCBI.",
+ pasteS2:"Abre un resultado. Los registros cuyo número empieza por NP_ o XP_ son los registros RefSeq revisados. Evita los marcados como «partial» (parciales).",
+ pasteS3:"Cerca de la parte superior del registro, haz clic en <b>FASTA</b>. La página muestra una línea que empieza con «&gt;» seguida de las letras de los aminoácidos.",
+ pasteS4:"Selecciona todo, desde «&gt;» hasta la última letra, y cópialo (Ctrl+C, o ⌘+C en Mac).",
+ pasteS5:"Pégala en el cuadro de abajo y pulsa <b>Componer con lo pegado</b>. Para un dúo, pulsa después «Usar como A» o «Usar como B».",
+ pasteName:"Nombre (opcional)",pasteGo:"Componer con lo pegado",
+ sound:"Sonido",violin:"Violín",flute:"Flauta",moodL:"Estilo",moodMajor:"Brillante (re mayor)",moodMinor:"Melancólico (re menor)",moodDorian:"Folk (re dórico)",
+ lenL:"Duración",len2:"Unos 2 minutos",lenFull:"Proteína completa",accL:"Acompañamiento de arpa y violonchelo",legendH:"Qué nota es cada aminoácido",
+ hDuet:"Dúo de dos proteínas",duetHint:"A toca el violín y B la flauta. Donde la evolución conservó el mismo aminoácido, cantan al unísono.",
+ qLabel:"Misma proteína que A, de",qGo:"Traer como B",playDuet:"Reproducir dúo",pauseDuet:"Pausar dúo",dlDuet:"Descargar dúo .mid",mkDuetVid:"Crear video del dúo (.mp4)",swap:"Intercambiar A y B",
+ aboutH:"Biología que se escucha",
+ pitch1:"En cada célula de cada ser vivo, las proteínas están escritas con un alfabeto de solo veinte aminoácidos. El latido de un tigre, la piel de una rana, el gel de una hoja de aloe: todo depende de estas cadenas de letras, de cientos o miles de caracteres.",
+ pitch2:"AminoAria lee esas secuencias reales de la base de datos NCBI Protein y las convierte en música. Los aminoácidos aceitosos, que rechazan el agua, cantan grave. Los que tienen carga y aman el agua suben a lo más agudo. Cuando un aminoácido se repite, su nota se sostiene. Cada pieza se mantiene en su tonalidad y se armoniza compás a compás, así que lo que oyes es la propia molécula con voz.",
+ pitch3:"Después, haz que dos especies toquen juntas. Donde la evolución conservó el mismo aminoácido durante millones de años, el violín y la flauta se unen al unísono. Donde la vida tomó otro camino, se separan. La biología no es solo algo que memorizar. También es algo que escuchar.",
+ sig:"— Pengfei Song, creador de AminoAria",howH:"Cómo se crea la música",
+ howMusic:"<li><b>Una nota por aminoácido.</b> Los 20 aminoácidos se ordenan según la escala de hidropatía de Kyte–Doolittle y reciben 20 notas seguidas de una escala de re, de re4 a si6.</li><li><b>Las repeticiones se sostienen.</b> Dos o más aminoácidos iguales seguidos forman una sola nota más larga.</li><li><b>Siempre en la tonalidad.</b> Cada nota pertenece a la escala elegida, y un armonizador elige para cada compás el acorde que mejor encaja con la melodía.</li><li><b>Unos dos minutos.</b> El tempo se adapta a la longitud de la proteína. Las proteínas cortas se repiten y el acompañamiento crece; las muy largas tocan sus primeros 600 aminoácidos, o elige «Proteína completa».</li><li><b>Dúo de dos proteínas.</b> Las dos secuencias se alinean (Needleman–Wunsch), así que las posiciones correspondientes suenan a la vez y los huecos quedan en silencio.</li><li><b>Datos reales.</b> Las secuencias llegan en directo de NCBI Protein mediante E-utilities, con preferencia por los registros RefSeq revisados. Si una especie no tiene registro, AminoAria usa su pariente disponible más cercano y lo indica.</li>",
+ vTitle:"Crear un video",picL:"Imagen superior (opcional)",picClear:"Quitar imagen",vLenL:"Duración",vWholeO:"Pieza completa",v60:"Primeros 60 segundos",v30:"Primeros 30 segundos",vSizeL:"Tamaño",vSharp:"Nítido · 1080 × 1080",vFast:"Más rápido · 720 × 720",vGo:"Crear video",vShare:"Compartir…",vSaveO:"Guardar video",vClose:"Cerrar",
+ footer:"AminoAria · creado por Pengfei Song · Secuencias de proteínas de la base de datos NCBI Protein, National Library of Medicine. NCBI no está afiliado a AminoAria; consulta <a href='https://www.ncbi.nlm.nih.gov/home/about/policies/' target='_blank' rel='noopener'>el aviso legal y de derechos de autor de NCBI</a>. Los archivos de música son MIDI estándar (.mid) y se abren en GarageBand, MuseScore, FL Studio y la mayoría de programas de música.",
+ all:"Todos",noMatch:"Sin resultados. Puedes añadirla abajo.",gills:"Los peces respiran con branquias; elige otro órgano.",orgFor:"para: {sp}",gene:"Gen {g}",
+ pMore:"Ver otras 10 proteínas",pBack:"Volver a las 10 primeras",pPage:"Proteínas {a}–{b} de {n}",
+ searching:"Buscando {p} de {o} en NCBI Protein…",downloading:"Descargando {acc} de NCBI…",uniprot:"Probando UniProt para {p} de {o}…",
+ found:"Encontrado: {acc} · {n} aminoácidos",foundRel:", de {o}, el pariente disponible más cercano",uniNote:"No se pudo conectar con NCBI desde esta página, así que la secuencia viene de UniProt, que recoge los mismos registros.",
+ none:"NCBI todavía no tiene un registro de {p} para {sp} ni sus parientes cercanos. Prueba otra proteína, o <a href='{link}' target='_blank' rel='noopener'>busca tú mismo en NCBI</a> y pega una secuencia.",
+ blocked:"Esta página no pudo conectar con NCBI ({e}). Revisa tu conexión, o <a href='{link}' target='_blank' rel='noopener'>abre la búsqueda en NCBI</a>, copia el texto FASTA y usa «{paste}».",
+ pasteBad:"Eso no parece una secuencia de proteína. Pega al menos 10 letras de aminoácidos.",pasteOk:"Usando tu secuencia pegada: {n} aminoácidos.",pastedMeta:"Tu secuencia pegada.",
+ closest:"<b>pariente disponible más cercano</b>: no se encontró registro de {sci}",
+ fAA:"aminoácidos",fLen:"duración de la pieza",fTempo:"tempo",fPlays:"veces que suena la secuencia",fTimes:"{n} veces",fPlayed:"aminoácidos tocados",fFirst:"los primeros {n}",fAll:"todos",fHeld:"nota sostenida más larga",fHeldAt:"({aa}, posición {i})",fNone:"ninguna",
+ dId:"aminoácidos idénticos",dSim:"posiciones idénticas o similares",dCols:"posiciones alineadas",dLen:"duración del dúo",
+ soloSub:"{inst} · {bpm} BPM · {n} aminoácidos",duetTitle:"{p}: {a} y {b}",duetTitle2:"{a} y {b}",duetSub:"Dúo · A violín, B flauta · {pct}% idénticos · {bpm} BPM",
+ empty:"Vacío",slotA:"Carga una proteína en el paso 4 y pulsa «Usar como A».",slotB:"Pulsa «Usar como B» o trae la misma proteína de otra especie abajo.",
+ tagA:"A · violín",tagB:"B · flauta",loadAFirst:"Primero carga A",nAA:"{n} aminoácidos",low:"Grave · aceitoso (hidrófobo)",high:"Agudo · ama el agua (hidrófilo)",
+ vWhat:"{list} · video cuadrado, listo para Facebook",and:" y ",vWhole:"Pieza completa · {t}",compSound:"Componiendo el sonido… {p}%",making:"Creando el video… {p}%",
+ recording:"Grabando en tiempo real… {a} de {b}. Mantén esta pestaña abierta.",saveV:"Guardar video ({mb} MB)",
+ readyMp4:"Tu video está listo. En el teléfono, toca Compartir y elige Facebook, o Guardar video para tenerlo en tus fotos.",
+ readyWebm:"Tu video está listo. Este navegador solo pudo crear un archivo WebM; Facebook lo acepta, pero para un MP4 que se vea en todas partes usa Chrome, Edge o Safari.",
+ vErr:"Lo sentimos, no se pudo crear el video: {e}. Prueba con Chrome o Edge en un ordenador.",picErr:"No se pudo abrir esa imagen. Prueba con un JPG o PNG.",noVideo:"Este navegador no puede crear videos. Prueba con Chrome, Edge o Safari.",
+ subDuet:"Un dúo de dos proteínas",subSolo:"Música de proteína",made:"Hecho con AminoAria  ·  por Pengfei Song",unison:"unísono",shareText:"Música de proteína hecha con AminoAria",
+ g_mammal:"Mamíferos",g_bird:"Aves",g_reptile:"Reptiles",g_amphibian:"Anfibios",g_fish:"Peces",g_insect:"Insectos",g_plant:"Plantas",g_other:"Otros"
+}};
+/* organs: [name, description] */
+const ORG_T={
+zh:{blood:["血液","运输氧气、抵御病菌、修复伤口"],heart:["心脏","永不停歇的泵"],lung:["肺","空气与血液相遇的地方"],liver:["肝脏","身体的化工厂"],brain:["大脑","思考、记忆与感受"],muscle:["肌肉","运动与力量"],eye:["眼睛","把光变成视觉"],skin:["皮肤","盔甲、颜色与触觉"],kidney:["肾脏","身体的滤水器"],
+ hemolymph:["血淋巴（昆虫的血液）","绿色、黄色或无色，但从不是红色"],ibrain:["大脑","导航、学习和计时"],flight:["飞行肌","自然界最忙碌的组织之一"],gut:["肠道","消化叶子、花蜜等"],fatbody:["脂肪体","昆虫的肝脏和储藏室"],ieye:["复眼","成千上万个微小的晶状体"],
+ leaf:["叶","太阳能板和空气过滤器"],root:["根","吸水、吸收矿物质并固定植物"],stem:["茎","输送管道和支撑"],flower:["花","颜色、香味和未来的种子"],seed:["种子","给下一代准备的便当"],
+ cell:["整个细胞","单个细胞生存所需的一切"],others:["其他","几乎所有生物都有的蛋白质"]},
+fr:{blood:["Sang","Transporte l’oxygène, combat les microbes, répare les blessures"],heart:["Cœur","La pompe qui ne s’arrête jamais"],lung:["Poumons","Là où l’air rencontre le sang"],liver:["Foie","L’usine chimique du corps"],brain:["Cerveau","Pensée, mémoire et émotions"],muscle:["Muscle","Mouvement et force"],eye:["Œil","Transformer la lumière en vision"],skin:["Peau","Armure, couleur et toucher"],kidney:["Rein","Le filtre à eau du corps"],
+ hemolymph:["Hémolymphe (sang d’insecte)","Verte, jaune ou incolore, jamais rouge"],ibrain:["Cerveau","Se repère, apprend et garde le temps"],flight:["Muscles du vol","L’un des tissus les plus actifs de la nature"],gut:["Intestin","Digère les feuilles, le nectar et plus"],fatbody:["Corps gras","Le foie et le garde-manger de l’insecte"],ieye:["Œil composé","Des milliers de minuscules lentilles"],
+ leaf:["Feuille","Panneau solaire et filtre à air"],root:["Racine","Eau, minéraux et ancrage"],stem:["Tige","Tuyauterie et soutien"],flower:["Fleur","Couleur, parfum et futures graines"],seed:["Graine","Un panier-repas pour la génération suivante"],
+ cell:["Cellule entière","Tout ce dont une cellule a besoin pour vivre"],others:["Autres","Des protéines présentes chez presque tous les êtres vivants"]},
+es:{blood:["Sangre","Lleva oxígeno, combate gérmenes y cura heridas"],heart:["Corazón","La bomba que nunca descansa"],lung:["Pulmones","Donde el aire se encuentra con la sangre"],liver:["Hígado","La fábrica química del cuerpo"],brain:["Cerebro","Pensamiento, memoria y emociones"],muscle:["Músculo","Movimiento y fuerza"],eye:["Ojo","Convertir la luz en visión"],skin:["Piel","Armadura, color y tacto"],kidney:["Riñón","El filtro de agua del cuerpo"],
+ hemolymph:["Hemolinfa (sangre de insecto)","Verde, amarilla o transparente, nunca roja"],ibrain:["Cerebro","Se orienta, aprende y lleva el tiempo"],flight:["Músculo de vuelo","Uno de los tejidos más activos de la naturaleza"],gut:["Intestino","Digiere hojas, néctar y más"],fatbody:["Cuerpo graso","El hígado y la despensa del insecto"],ieye:["Ojo compuesto","Miles de lentes diminutas"],
+ leaf:["Hoja","Panel solar y filtro de aire"],root:["Raíz","Agua, minerales y anclaje"],stem:["Tallo","Tuberías y soporte"],flower:["Flor","Color, aroma y futuras semillas"],seed:["Semilla","Una fiambrera para la siguiente generación"],
+ cell:["Célula completa","Todo lo que una sola célula necesita para vivir"],others:["Otros","Proteínas presentes en casi todos los seres vivos"]}
+};
+/* species common names */
+const SPN={
+zh:{human:"人类",chimp:"黑猩猩",dog:"狗",cat:"猫",tiger:"老虎",mouse:"小鼠",cow:"牛",elephant:"非洲象",dolphin:"宽吻海豚",panda:"大熊猫",whale:"鲸（蓝鲸）",fox:"狐狸（赤狐）",
+ chicken:"鸡",peacock:"孔雀（蓝孔雀）",ostrich:"鸵鸟",parrot:"鹦鹉（虎皮鹦鹉）",pigeon:"鸽子",crow:"乌鸦（短嘴鸦）",eagle:"白头海雕",
+ lizard:"蜥蜴（绿安乐蜥）",snake:"蛇（缅甸蟒）",iguana:"绿鬣蜥",turtle:"海龟（绿海龟）",frog:"青蛙（爪蟾）",salamander:"蝾螈（墨西哥钝口螈）",
+ zebrafish:"斑马鱼",shark:"鲨鱼（大白鲨）",grasshopper:"蚱蜢",fly:"果蝇",bee:"蜜蜂",butterfly:"蝴蝶（帝王蝶）",
+ aloe:"芦荟",rice:"水稻",corn:"玉米",tomato:"番茄",sunflower:"向日葵",cress:"拟南芥",oak:"橡树（夏栎）",pine:"松树（火炬松）",maple:"枫树（糖槭）",cabbage:"卷心菜",
+ ecoli:"大肠杆菌",yeast:"面包酵母"},
+fr:{human:"Humain",chimp:"Chimpanzé",dog:"Chien",cat:"Chat",tiger:"Tigre",mouse:"Souris",cow:"Vache",elephant:"Éléphant d’Afrique",dolphin:"Grand dauphin",panda:"Panda géant",whale:"Baleine (rorqual bleu)",fox:"Renard (renard roux)",
+ chicken:"Poule",peacock:"Paon (paon bleu)",ostrich:"Autruche",parrot:"Perroquet (perruche ondulée)",pigeon:"Pigeon",crow:"Corneille (corneille d’Amérique)",eagle:"Pygargue à tête blanche",
+ lizard:"Lézard (anolis vert)",snake:"Serpent (python birman)",iguana:"Iguane vert",turtle:"Tortue (tortue verte)",frog:"Grenouille (xénope)",salamander:"Salamandre (axolotl)",
+ zebrafish:"Poisson-zèbre",shark:"Requin (grand requin blanc)",grasshopper:"Sauterelle",fly:"Mouche du vinaigre",bee:"Abeille",butterfly:"Papillon (monarque)",
+ aloe:"Aloe vera",rice:"Riz",corn:"Maïs",tomato:"Tomate",sunflower:"Tournesol",cress:"Arabette des dames",oak:"Chêne (chêne pédonculé)",pine:"Pin (pin à l’encens)",maple:"Érable (érable à sucre)",cabbage:"Chou",
+ ecoli:"E. coli",yeast:"Levure de boulanger"},
+es:{human:"Humano",chimp:"Chimpancé",dog:"Perro",cat:"Gato",tiger:"Tigre",mouse:"Ratón",cow:"Vaca",elephant:"Elefante africano",dolphin:"Delfín mular",panda:"Panda gigante",whale:"Ballena (ballena azul)",fox:"Zorro (zorro rojo)",
+ chicken:"Gallina",peacock:"Pavo real (pavo real común)",ostrich:"Avestruz",parrot:"Loro (periquito australiano)",pigeon:"Paloma",crow:"Cuervo (cuervo americano)",eagle:"Águila calva",
+ lizard:"Lagarto (anolis verde)",snake:"Serpiente (pitón birmana)",iguana:"Iguana verde",turtle:"Tortuga (tortuga verde)",frog:"Rana (rana de uñas)",salamander:"Salamandra (ajolote)",
+ zebrafish:"Pez cebra",shark:"Tiburón (tiburón blanco)",grasshopper:"Saltamontes",fly:"Mosca de la fruta",bee:"Abeja",butterfly:"Mariposa (monarca)",
+ aloe:"Aloe vera",rice:"Arroz",corn:"Maíz",tomato:"Tomate",sunflower:"Girasol",cress:"Arabidopsis",oak:"Roble (roble común)",pine:"Pino (pino taeda)",maple:"Arce (arce de azúcar)",cabbage:"Col",
+ ecoli:"E. coli",yeast:"Levadura de panadería"}
+};
+/* amino acid names */
+const AAN={
+zh:{I:"异亮氨酸",V:"缬氨酸",L:"亮氨酸",F:"苯丙氨酸",C:"半胱氨酸",M:"甲硫氨酸",A:"丙氨酸",G:"甘氨酸",T:"苏氨酸",S:"丝氨酸",W:"色氨酸",Y:"酪氨酸",P:"脯氨酸",H:"组氨酸",E:"谷氨酸",Q:"谷氨酰胺",D:"天冬氨酸",N:"天冬酰胺",K:"赖氨酸",R:"精氨酸"},
+fr:{I:"Isoleucine",V:"Valine",L:"Leucine",F:"Phénylalanine",C:"Cystéine",M:"Méthionine",A:"Alanine",G:"Glycine",T:"Thréonine",S:"Sérine",W:"Tryptophane",Y:"Tyrosine",P:"Proline",H:"Histidine",E:"Glutamate",Q:"Glutamine",D:"Aspartate",N:"Asparagine",K:"Lysine",R:"Arginine"},
+es:{I:"Isoleucina",V:"Valina",L:"Leucina",F:"Fenilalanina",C:"Cisteína",M:"Metionina",A:"Alanina",G:"Glicina",T:"Treonina",S:"Serina",W:"Triptófano",Y:"Tirosina",P:"Prolina",H:"Histidina",E:"Glutamato",Q:"Glutamina",D:"Aspartato",N:"Asparagina",K:"Lisina",R:"Arginina"}
+};
+let LANG='en';const STATIC_EN={};
+function t(k,v){let s=(LANG!=='en'&&TR[LANG]&&TR[LANG][k])||EN[k]||STATIC_EN[k]||k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s}
+const tg=g=>(LANG!=='en'&&TR[LANG]['g_'+g])||(GROUPS[g]?GROUPS[g][0]:g);
+const tsp=sp=>sp?((LANG!=='en'&&SPN[LANG]&&sp.id&&SPN[LANG][sp.id])||sp.name):'';
+const taa=a=>(LANG!=='en'&&AAN[LANG][a])||AANAME[a];
+const torg=(k,n,d)=>(LANG!=='en'&&ORG_T[LANG][k])||[n,d];
+const tinst=i=>t(i==='violin'?'violin':'flute');
+
 /* ---------------- state ---------------- */
 const S={sp:null,organ:null,page:0,prot:null,cur:null,A:null,B:null,comp:null,kind:null,inst:'violin',mood:'major',acc:true,len:'2min',filter:'all',duet:null};
-try{const st=JSON.parse(localStorage.getItem('aminoaria')||'{}');['inst','mood','len'].forEach(k=>{if(st[k])S[k]=st[k]});if(st.acc===false)S.acc=false;(st.custom||[]).forEach(c=>SPECIES.push(c))}catch(e){}
+let SAVED_LANG='';
+try{const st=JSON.parse(localStorage.getItem('aminoaria')||'{}');SAVED_LANG=st.lang||'';['inst','mood','len'].forEach(k=>{if(st[k])S[k]=st[k]});if(st.acc===false)S.acc=false;(st.custom||[]).forEach(c=>SPECIES.push(c))}catch(e){}
 const go=id=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
-const save=()=>{try{localStorage.setItem('aminoaria',JSON.stringify({inst:S.inst,mood:S.mood,len:S.len,acc:S.acc,custom:SPECIES.filter(s=>s.custom)}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('aminoaria',JSON.stringify({lang:LANG,inst:S.inst,mood:S.mood,len:S.len,acc:S.acc,custom:SPECIES.filter(s=>s.custom)}))}catch(e){}};
 
 /* ---------------- NCBI ---------------- */
 const EU='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/';
@@ -2714,24 +3035,25 @@ async function eu(tool,params){
 }
 const qt=s=>'"'+String(s).replace(/"/g,'')+'"';
 function queries(sp,p){
-  const orgs=[sp.sci,...(sp.fb||[])];
+  const orgs=[sp.org||sp.sci,...(sp.fb||[])];
   const useG=p.genes.length&&(VERT.has(sp.grp)||sp.model);
   const gq=useG?'('+p.genes.map(g=>qt(g)+'[gene]').join(' OR ')+')':null;
   const tq=p.kw.length?'('+p.kw.map(k=>'('+k.split(/\s+/).map(w=>qt(w)+'[title]').join(' AND ')+')').join(' OR ')+')':null;
   const ex=p.ex.map(w=>' NOT '+qt(w)+'[title]').join('')+' NOT partial[title]';
   const out=[];
   orgs.forEach((o,i)=>{const oq=qt(o)+'[organism]';
-    if(gq) out.push({term:`${gq} AND ${oq} AND refseq[filter]${ex}`,org:o,fb:i>0});
-    if(tq) out.push({term:`${tq} AND ${oq} AND refseq[filter]${ex}`,org:o,fb:i>0});
-    if(gq) out.push({term:`${gq} AND ${oq}${ex}`,org:o,fb:i>0});
-    if(tq) out.push({term:`${tq} AND ${oq}${ex}`,org:o,fb:i>0});
+    const fb=i>0&&o!==sp.sci;
+    if(gq) out.push({term:`${gq} AND ${oq} AND refseq[filter]${ex}`,org:o,fb});
+    if(tq) out.push({term:`${tq} AND ${oq} AND refseq[filter]${ex}`,org:o,fb});
+    if(gq) out.push({term:`${gq} AND ${oq}${ex}`,org:o,fb});
+    if(tq) out.push({term:`${tq} AND ${oq}${ex}`,org:o,fb});
   });
   return out;
 }
 function cleanSeq(t){return t.split('\n').filter(l=>!l.startsWith('>')).join('').toUpperCase().replace(/U/g,'C').replace(/O/g,'K').replace(/B/g,'D').replace(/Z/g,'E').replace(/J/g,'L').replace(/[^ACDEFGHIKLMNPQRSTVWY]/g,'')}
 async function ncbiFind(sp,p,say){
   for(const q of queries(sp,p)){
-    say(`Searching NCBI Protein for ${p.name} in ${q.org}…`);
+    say(t('searching',{p:p.name,o:q.org}));
     const s=await eu('esearch.fcgi',{db:'protein',term:q.term,retmode:'json',retmax:'12'});
     const ids=s?.esearchresult?.idlist||[]; if(!ids.length) continue;
     const sm=await eu('esummary.fcgi',{db:'protein',id:ids.join(','),retmode:'json'});
@@ -2742,7 +3064,7 @@ async function ncbiFind(sp,p,say){
       if(/isoform/i.test(c.title)) sc+=/isoform (1|a|A|X1|alpha)\b/.test(c.title)?1:-1.5;
       if(sc>bs){bs=sc;best={...c,acc}}});
     if(!best||bs<-15) continue;
-    say(`Downloading ${best.acc} from NCBI…`);
+    say(t('downloading',{acc:best.acc}));
     const seq=cleanSeq(await eu('efetch.fcgi',{db:'protein',id:best.acc,rettype:'fasta',retmode:'text'}));
     if(seq.length<10) continue;
     const om=best.title.match(/\[([^\]]+)\]\s*$/);
@@ -2751,16 +3073,16 @@ async function ncbiFind(sp,p,say){
   return null;
 }
 async function uniprotFind(sp,p,say){
-  const orgs=[sp.sci,...(sp.fb||[])], useG=p.genes.length&&(VERT.has(sp.grp)||sp.model);
+  const orgs=[sp.org||sp.sci,...(sp.fb||[])], useG=p.genes.length&&(VERT.has(sp.grp)||sp.model);
   for(const [i,o] of orgs.entries()){
     const parts=[]; if(useG) parts.push('('+p.genes.map(g=>'gene_exact:'+qt(g)).join(' OR ')+')'); if(p.kw.length) parts.push('('+p.kw.map(k=>'protein_name:'+qt(k)).join(' OR ')+')');
     for(const part of parts){
-      say(`Trying UniProt for ${p.name} in ${o}…`);
+      say(t('uniprot',{p:p.name,o}));
       const r=await fetch('https://rest.uniprot.org/uniprotkb/search?'+new URLSearchParams({query:`${part} AND organism_name:${qt(o)} AND fragment:false`,fields:'accession,protein_name,organism_name,length,sequence',format:'json',size:'6'}));
       if(!r.ok) continue; const j=await r.json(); const L=(j.results||[]).sort((a,b)=>/unreviewed/i.test(a.entryType)-/unreviewed/i.test(b.entryType));
       const h=L.find(x=>x.sequence&&x.sequence.value&&x.sequence.value.length>=10); if(!h) continue;
       const pd=h.proteinDescription||{}, nm=pd.recommendedName?.fullName?.value||pd.submissionNames?.[0]?.fullName?.value||p.name;
-      return {seq:cleanSeq(h.sequence.value),acc:h.primaryAccession,title:nm,organism:h.organism?.scientificName||o,fb:i>0,src:'UniProt'};
+      return {seq:cleanSeq(h.sequence.value),acc:h.primaryAccession,title:nm,organism:h.organism?.scientificName||o,fb:i>0&&o!==sp.sci,src:'UniProt'};
     }
   }
   return null;
@@ -2768,7 +3090,7 @@ async function uniprotFind(sp,p,say){
 async function fetchProtein(sp,p,say){
   try{const r=await ncbiFind(sp,p,say); return r?{r}:{none:true}}
   catch(e){
-    try{const r=await uniprotFind(sp,p,say); if(r) return {r,note:'NCBI could not be reached from this page, so this sequence came from UniProt, which mirrors the same records.'}}catch(e2){}
+    try{const r=await uniprotFind(sp,p,say); if(r) return {r,note:'uniNote'}}catch(e2){}
     return {err:e};
   }
 }
@@ -2937,12 +3259,13 @@ const cv=$('#score'),cx=cv.getContext('2d');let CW=0,CH=0,DPR=1;
 new ResizeObserver(()=>{const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio||1;CW=r.width;CH=r.height;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);draw()}).observe(cv);
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
 function drawLadder(){
-  const n=20,pad=CW<520?8:16,gap=CW<520?3:6,w=(CW-pad*2-gap*(n-1))/n,top=24,base=CH-50;
+  const n=20,pad=CW<520?8:16,gap=CW<520?3:6,w=(CW-pad*2-gap*(n-1))/n,base=CH-50;
+  cx.font='500 12px Inter';const stack=cx.measureText(t('low')).width+cx.measureText(t('high')).width+24>CW-pad*2,top=stack?40:24;
   cx.font=`600 ${w<16?10:13}px JetBrains Mono, monospace`;cx.textAlign='center';
   KD.split('').forEach((a,i)=>{const h=(base-top-20)*(0.18+0.82*(i/19)),x=pad+i*(w+gap),y=base-h;
     cx.fillStyle=AACOL[a];rr(x,y,w,h,Math.min(6,w/3));cx.fill();cx.fillStyle='rgba(255,255,255,.18)';cx.fillRect(x,y,w,2);
     cx.fillStyle='#eaf4f1';cx.fillText(a,x+w/2,base+18);if(w>=26){cx.fillStyle='rgba(234,244,241,.6)';cx.font='500 10px Inter';cx.fillText(noteName(pitchOf(a,S.mood)),x+w/2,base+34);cx.font=`600 13px JetBrains Mono, monospace`}});
-  cx.textAlign='left';cx.font='500 12px Inter';cx.fillStyle='rgba(234,244,241,.7)';cx.fillText('Low · oily (hydrophobic)',pad,14);cx.textAlign='right';cx.fillText('High · water-loving (hydrophilic)',CW-pad,14);
+  cx.textAlign='left';cx.font='500 12px Inter';cx.fillStyle='rgba(234,244,241,.7)';cx.fillText(t('low'),pad,14);cx.textAlign='right';cx.fillText(t('high'),CW-pad,stack?31:14);cx.textAlign='left';
 }
 function draw(){
   if(!CW) return;cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,CW,CH);
@@ -2953,7 +3276,7 @@ function draw(){
   for(let L=0;L<lanes;L++){const ly=top+L*(laneH+10);
     cx.strokeStyle='rgba(255,255,255,.06)';cx.lineWidth=1;for(let r=0;r<=20;r+=1){const y=ly+r*rowH;cx.beginPath();cx.moveTo(left,y);cx.lineTo(CW-8,y);cx.stroke()}
     if(rowH>=9){cx.font=`600 ${Math.min(11,rowH-1)}px JetBrains Mono, monospace`;cx.textAlign='center';KD.split('').forEach((a,i)=>{cx.fillStyle=AACOL[a];cx.fillText(a,left/2,ly+(19-i)*rowH+rowH*0.78)})}
-    if(lanes>1){cx.textAlign='left';cx.font='600 11px Inter';cx.fillStyle='rgba(234,244,241,.65)';cx.fillText(L?'B · flute':'A · violin',left+4,ly+12)}}
+    if(lanes>1){cx.textAlign='left';cx.font='600 11px Inter';cx.fillStyle='rgba(234,244,241,.65)';cx.fillText(t(L?'tagB':'tagA'),left+4,ly+12)}}
   cx.save();cx.beginPath();cx.rect(left,0,CW-left-8,bot+2);cx.clip();
   for(const n of c.mel){if(n.s+n.d<x0||n.s>x0+span)continue;const i=KD.indexOf(n.aa),ly=top+(n.lane||0)*(laneH+10),x=left+(n.s-x0)*px,w=Math.max(2,n.d*px-2),y=ly+(19-i)*rowH+1,h=Math.max(2,rowH-2);
     const on=cur>=n.s&&cur<n.s+n.d&&(P.on||P.off>0);cx.fillStyle=AACOL[n.aa];if(on){cx.shadowColor='#fff';cx.shadowBlur=12}rr(x,y,w,h,Math.min(4,h/2));cx.fill();cx.shadowBlur=0;
@@ -2980,13 +3303,13 @@ const VW=1080,VLEAD=0.6,VFPS=30;
 function vround(g,x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)}
 function videoInfo(){
   const c=S.comp;if(!c)return null;
-  if(c.kind==='duet') return {c,sub:'A two-protein duet',voices:[{tag:'A',name:S.A.prot.name,sub:`${S.A.spName} · violin`},{tag:'B',name:S.B.prot.name,sub:`${S.B.spName} · flute`}],file:`aminoaria-duet-${slug(S.A.label)}-vs-${slug(S.B.label)}`};
-  const u=S.cur;return {c,sub:'Protein music',voices:[{tag:'♪',name:u.prot.name,sub:`${u.spName} · ${S.inst}`}],file:`aminoaria-${slug(u.prot.name)}-${slug(u.spName)}-${S.inst}`};
+  if(c.kind==='duet') return {c,sub:t('subDuet'),voices:[{tag:'A',name:S.A.prot.name,sub:`${tsp(S.A.sp)||S.A.spName} · ${tinst('violin').toLowerCase()}`},{tag:'B',name:S.B.prot.name,sub:`${tsp(S.B.sp)||S.B.spName} · ${tinst('flute').toLowerCase()}`}],file:`aminoaria-duet-${slug(S.A.label)}-vs-${slug(S.B.label)}`};
+  const u=S.cur;return {c,sub:t('subSolo'),voices:[{tag:'♪',name:u.prot.name,sub:`${tsp(u.sp)||u.spName} · ${tinst(S.inst).toLowerCase()}`}],file:`aminoaria-${slug(u.prot.name)}-${slug(u.spName)}-${S.inst}`};
 }
 const vLength=c=>c.total*c.e+VLEAD+2.2;
 const vT=info=>info.T||vLength(info.c);
-function drawVideo(g,t,info,photo){
-  const c=info.c,mt=t-VLEAD,T=vT(info),dur=Math.min(c.total*c.e,T-VLEAD-1.2),TOP=610,stage='#0f3d3a';
+function drawVideo(g,tm,info,photo){
+  const c=info.c,mt=tm-VLEAD,T=vT(info),dur=Math.min(c.total*c.e,T-VLEAD-1.2),TOP=610,stage='#0f3d3a';
   g.textAlign='left';g.textBaseline='alphabetic';g.globalAlpha=1;
   g.fillStyle=stage;g.fillRect(0,0,VW,VW);g.fillStyle='#ffffff';g.fillRect(0,0,VW,TOP);
   g.fillStyle=stage;g.font='700 56px Fraunces, Georgia, serif';g.fillText('AminoAria',52,100);
@@ -3000,8 +3323,8 @@ function drawVideo(g,t,info,photo){
     g.fillStyle='#566765';g.font='400 19px Inter, Arial, sans-serif';g.fillText(v.sub,108,y+44)});
   /* picture: the person's photo, or the 20-note ladder */
   const bx=330,by=18,bw=732,bh=TOP-30;
-  if(photo){const z=1+0.08*Math.min(1,t/T),sc=Math.min(bw/photo.width,bh/photo.height)*z,w=photo.width*sc,h=photo.height*sc;
-    g.save();g.beginPath();g.rect(bx,by,bw,bh);g.clip();g.drawImage(photo,bx+(bw-w)/2+Math.sin(t/9)*6,by+(bh-h)/2+Math.cos(t/11)*5,w,h);g.restore()}
+  if(photo){const z=1+0.08*Math.min(1,tm/T),sc=Math.min(bw/photo.width,bh/photo.height)*z,w=photo.width*sc,h=photo.height*sc;
+    g.save();g.beginPath();g.rect(bx,by,bw,bh);g.clip();g.drawImage(photo,bx+(bw-w)/2+Math.sin(tm/9)*6,by+(bh-h)/2+Math.cos(tm/11)*5,w,h);g.restore()}
   else{const n=20,gap=10,w=(bw-40-gap*(n-1))/n,base=by+bh-46,on=new Set(cur.filter(Boolean).map(x=>x.aa));
     g.font='600 17px "JetBrains Mono", monospace';g.textAlign='center';
     KD.split('').forEach((a,i)=>{const h=(bh-120)*(0.16+0.84*i/19),x=bx+20+i*(w+gap),y=base-h,lit=on.has(a);
@@ -3014,20 +3337,21 @@ function drawVideo(g,t,info,photo){
   for(let l=0;l<L;l++){const y=top0+l*(LH+20);
     g.fillStyle='#14504b';vround(g,LX0-6,y-6,LX1-LX0+12,LH+12,12);g.fill();
     g.strokeStyle='#24605a';g.lineWidth=1;for(let r=0;r<=20;r++){const yy=Math.round(y+r*rh)+0.5;g.beginPath();g.moveTo(LX0,yy);g.lineTo(LX1,yy);g.stroke()}
-    g.fillStyle='#a9c8c1';g.font='600 15px Inter, Arial, sans-serif';g.fillText(L===2?(l?'B · flute':'A · violin'):(S.inst==='violin'?'Violin':'Flute'),LX0+8,y+17);
+    
     const k=cur[l];if(k){g.textAlign='center';g.fillStyle=AACOL[k.aa];g.font=`700 ${L===2?62:84}px "JetBrains Mono", monospace`;g.fillText(k.aa,86,y+LH/2+(L===2?12:18));
-      g.fillStyle='#a9c8c1';g.font='600 15px Inter, Arial, sans-serif';g.fillText(AANAME[k.aa],86,y+LH/2+(L===2?44:60));g.textAlign='left'}}
+      g.fillStyle='#a9c8c1';g.font='600 15px Inter, Arial, sans-serif';g.fillText(taa(k.aa),86,y+LH/2+(L===2?44:60));g.textAlign='left'}}
   g.save();g.beginPath();g.rect(LX0,top0-4,LX1-LX0,L*(LH+20));g.clip();
   for(const n of c.mel){const a=n.s*c.e,b=(n.s+n.d)*c.e;if(b<x0||a>x0+span)continue;
     const i=KD.indexOf(n.aa),y=top0+(n.lane||0)*(LH+20)+(19-i)*rh+1,xa=LX0+(a-x0)*px,w=Math.max(3,(b-a)*px-3),h=Math.max(3,rh-2),lit=n===cur[n.lane||0];
     g.fillStyle=AACOL[n.aa];vround(g,xa,y,w,h,Math.min(4,h/2));g.fill();if(lit){g.strokeStyle='#ffffff';g.lineWidth=2.5;g.stroke()}}
   g.restore();
+  for(let l=0;l<L;l++){const y=top0+l*(LH+20),lab=L===2?t(l?'tagB':'tagA'):tinst(S.inst);g.font='600 15px Inter, Arial, sans-serif';const w=g.measureText(lab).width+16;g.fillStyle='#14504b';vround(g,LX0,y,w,22,6);g.fill();g.fillStyle='#a9c8c1';g.fillText(lab,LX0+8,y+16)}
   const phx=LX0+(mt-x0)*px;g.fillStyle='#ff6f4e';g.fillRect(phx-1.5,top0-10,3,L*(LH+20));
-  if(L===2&&cur[0]&&cur[1]&&cur[0].s===cur[1].s&&cur[0].aa===cur[1].aa){const my=top0+LH+10;g.fillStyle='#5fd3ad';vround(g,46,my-14,80,28,14);g.fill();g.fillStyle=stage;g.textAlign='center';g.font='600 15px Inter, Arial, sans-serif';g.fillText('unison',86,my+5);g.textAlign='left'}
+  if(L===2&&cur[0]&&cur[1]&&cur[0].s===cur[1].s&&cur[0].aa===cur[1].aa){const my=top0+LH+10;g.fillStyle='#5fd3ad';vround(g,46,my-14,80,28,14);g.fill();g.fillStyle=stage;g.textAlign='center';g.font='600 15px Inter, Arial, sans-serif';g.fillText(t('unison'),86,my+5);g.textAlign='left'}
   g.fillStyle='#ff6f4e';g.fillRect(0,TOP,VW*Math.max(0,Math.min(1,mt/dur)),5);
-  g.fillStyle='#a9c8c1';g.font='400 19px Inter, Arial, sans-serif';g.fillText('Made with AminoAria  ·  created by Pengfei Song',52,VW-34);
+  g.fillStyle='#a9c8c1';g.font='400 19px Inter, Arial, sans-serif';g.fillText(t('made'),52,VW-34);
   g.textAlign='right';g.fillText(fmt(Math.max(0,Math.min(dur,mt))),VW-52,VW-34);g.textAlign='left';
-  const fade=t<0.8?1-t/0.8:t>T-1.6?(t-(T-1.6))/1.6:0;if(fade>0){g.globalAlpha=Math.min(1,fade);g.fillStyle=stage;g.fillRect(0,0,VW,VW);g.globalAlpha=1}
+  const fade=tm<0.8?1-tm/0.8:tm>T-1.6?(tm-(T-1.6))/1.6:0;if(fade>0){g.globalAlpha=Math.min(1,fade);g.fillStyle=stage;g.fillRect(0,0,VW,VW);g.globalAlpha=1}
 }
 async function renderAudio(T,sr,prog){
   const oac=new OfflineAudioContext(2,Math.ceil(sr*T),sr),ch=chain(oac),bus=oac.createGain();bus.connect(ch.master);bus.connect(ch.rev);
@@ -3050,8 +3374,8 @@ async function pickCodecs(){
 }
 async function encodeMp4(info,photo,codecs,prog){
   const c=info.c,T=vT(info),N=Math.ceil(T*VFPS),sr=48000,VS=info.size||VW;let err=null;
-  prog(0.01,'Composing the sound…');
-  const abuf=await renderAudio(T,sr,f=>prog(0.01+0.14*f,`Composing the sound… ${Math.round(100*f)}%`));
+  prog(0.01,t('compSound',{p:0}));
+  const abuf=await renderAudio(T,sr,f=>prog(0.01+0.14*f,t('compSound',{p:Math.round(100*f)})));
   const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:VS,height:VS,frameRate:VFPS},audio:{codec:codecs.a.mux,sampleRate:sr,numberOfChannels:2},fastStart:'in-memory',firstTimestampBehavior:'offset'});
   const fixAac=codecs.a.mux==='aac'; // AAC-LC, 48 kHz, stereo: AudioSpecificConfig 0x11 0x90
   const aenc=new AudioEncoder({output:(k,m)=>{if(fixAac&&m&&m.decoderConfig)m={...m,decoderConfig:{...m.decoderConfig,description:new Uint8Array([0x11,0x90])}};muxer.addAudioChunk(k,m)},error:e=>err=e});aenc.configure(codecs.a.cfg);
@@ -3066,12 +3390,12 @@ async function encodeMp4(info,photo,codecs,prog){
     g.setTransform(VS/VW,0,0,VS/VW,0,0);drawVideo(g,i/VFPS,info,photo);
     const f=new VideoFrame(cvs,{timestamp:Math.round(i*1e6/VFPS),duration:Math.round(1e6/VFPS)});venc.encode(f,{keyFrame:i%(VFPS*2)===0});f.close();
     while(venc.encodeQueueSize>6)await wait();
-    if(i%15===0){prog(0.15+0.84*i/N,`Making the video… ${Math.round(100*i/N)}%`);await new Promise(r=>setTimeout(r,0))}}
+    if(i%15===0){prog(0.15+0.84*i/N,t('making',{p:Math.round(100*i/N)}));await new Promise(r=>setTimeout(r,0))}}
   await venc.flush();venc.close();if(err)throw err;
   muxer.finalize();return {blob:new Blob([muxer.target.buffer],{type:'video/mp4'}),ext:'mp4'};
 }
 async function recordLive(info,photo,prog){ // fallback for browsers without WebCodecs: records in real time
-  if(!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream))throw new Error('This browser cannot make videos. Try Chrome, Edge or Safari.');
+  if(!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream))throw new Error(t('noVideo'));
   stopPlay();audio();await AC.resume();
   const VS=info.size||VW,cvs=document.createElement('canvas');cvs.width=cvs.height=VS;const g=cvs.getContext('2d');g.setTransform(VS/VW,0,0,VS/VW,0,0);drawVideo(g,0,info,photo);
   const dest=AC.createMediaStreamDestination(),ch=chain(AC,dest),bus=AC.createGain();bus.connect(ch.master);bus.connect(ch.rev);if(MASTER){bus.connect(MASTER);bus.connect(REV)}const pans=panners(AC,bus);
@@ -3080,11 +3404,11 @@ async function recordLive(info,photo,prog){ // fallback for browsers without Web
   const parts=[];rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
   const T=vT(info),t0=AC.currentTime+0.3;let i=0;
   bus.gain.setValueAtTime(1,t0+Math.max(0,T-1.6));bus.gain.linearRampToValueAtTime(0,t0+T);rec.start(1000);
-  await new Promise((res,rej)=>{const tick=()=>{const t=AC.currentTime-t0;
+  await new Promise((res,rej)=>{const tick=()=>{const tt=AC.currentTime-t0;
       while(i<P.ev.length&&t0+VLEAD+P.ev[i].t<AC.currentTime+0.4){const x=P.ev[i++];X=AC;XN=ch.noise;VOICE[x.inst](pans[x.pan],Math.max(AC.currentTime,t0+VLEAD+x.t),x.d,x.m,x.v)}
-      XN=NOISE;drawVideo(g,Math.max(0,t),info,photo);prog(Math.min(0.99,t/T),`Recording in real time… ${fmt(Math.max(0,t))} of ${fmt(T)}. Keep this tab open.`);
+      XN=NOISE;drawVideo(g,Math.max(0,tt),info,photo);prog(Math.min(0.99,tt/T),t('recording',{a:fmt(Math.max(0,tt)),b:fmt(T)}));
       if(VX.cancel){rec.stop();rej(new Error('cancelled'));return}
-      if(t>=T){rec.onstop=res;rec.stop();return}
+      if(tt>=T){rec.onstop=res;rec.stop();return}
       requestAnimationFrame(tick)};requestAnimationFrame(tick)});
   bus.disconnect();if(KEEP)KEEP.pause();
   const mt=rec.mimeType||type||'video/webm';return {blob:new Blob(parts,{type:mt.split(';')[0]}),ext:mt.includes('mp4')?'mp4':'webm'};
@@ -3095,8 +3419,8 @@ async function previewVideo(){const info=VM.info;if(!info)return;try{await Promi
 function openVideo(){
   if(S.comp?.kind==='duet'&&S.comp!==S.duet){renderCompare();playDuetComp(false)}
   const info=videoInfo();if(!info)return;pausePlay();VM.info=info;VX.cancel=false;
-  $('#vWhat').textContent=`${info.voices.map(v=>v.name+' ('+v.sub.split(' · ')[0]+')').join(' and ')} · a square video, ready for Facebook`;
-  $('#vLen').options[0].textContent=`Whole piece · ${fmt(vLength(info.c))}`;$('#vOpts').classList.remove('hidden');vOpts();
+  $('#vWhat').textContent=t('vWhat',{list:info.voices.map(v=>v.name+' ('+v.sub.split(' · ')[0]+')').join(t('and'))});
+  $('#vLen').options[0].textContent=t('vWhole',{t:fmt(vLength(info.c))});$('#vOpts').classList.remove('hidden');vOpts();
   $('#vMsg').textContent='';$('#vBar').classList.add('hidden');$('#vGo').disabled=false;$('#vGo').classList.remove('hidden');$('#vShare').classList.add('hidden');$('#vSave').classList.add('hidden');$('#vPicRow').classList.remove('hidden');
   $('#vModal').classList.remove('hidden');previewVideo();$('#vGo').focus();
 }
@@ -3111,19 +3435,19 @@ async function makeVideo(){
     const out=codecs?await encodeMp4(info,VM.photo,codecs,prog):await recordLive(info,VM.photo,prog);
     if(VM.url)URL.revokeObjectURL(VM.url);VM.url=URL.createObjectURL(out.blob);
     const name=`${info.file}${info.T?'-'+Math.round(info.T-VLEAD)+'s':''}.${out.ext}`;VM.file=new File([out.blob],name,{type:out.blob.type});
-    const a=$('#vSave');a.href=VM.url;a.download=name;a.textContent=`Save video (${(out.blob.size/1048576).toFixed(1)} MB)`;a.classList.remove('hidden');
+    const a=$('#vSave');a.href=VM.url;a.download=name;a.textContent=t('saveV',{mb:(out.blob.size/1048576).toFixed(1)});a.classList.remove('hidden');
     try{if(navigator.canShare&&navigator.canShare({files:[VM.file]}))$('#vShare').classList.remove('hidden')}catch(e){}
     bar.style.width='100%';$('#vGo').classList.add('hidden');
-    $('#vMsg').textContent=out.ext==='mp4'?'Your video is ready. On a phone, tap Share and pick Facebook, or Save Video to keep it in your photos.':'Your video is ready. This browser could only make a WebM file; Facebook accepts it, but for an MP4 that plays everywhere use Chrome, Edge or Safari.';
-  }catch(e){if(e.message!=='cancelled'){$('#vMsg').textContent='Sorry, the video could not be made: '+(e.message||e)+'. Try Chrome or Edge on a computer.';$('#vGo').disabled=false;$('#vPicRow').classList.remove('hidden');$('#vOpts').classList.remove('hidden')}}
+    $('#vMsg').textContent=t(out.ext==='mp4'?'readyMp4':'readyWebm');
+  }catch(e){if(e.message!=='cancelled'){$('#vMsg').textContent=t('vErr',{e:e.message||e});$('#vGo').disabled=false;$('#vPicRow').classList.remove('hidden');$('#vOpts').classList.remove('hidden')}}
 }
 $('#vGo').addEventListener('click',makeVideo);
 $('#vLen').addEventListener('change',()=>{vOpts();previewVideo()});$('#vSize').addEventListener('change',vOpts);
 $('#vClose').addEventListener('click',closeVideo);
 $('#vModal').addEventListener('click',e=>{if(e.target.id==='vModal')closeVideo()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#vModal').classList.contains('hidden'))closeVideo()});
-$('#vShare').addEventListener('click',async()=>{try{await navigator.share({files:[VM.file],title:'AminoAria',text:'Protein music made with AminoAria'})}catch(e){}});
-$('#vPic').addEventListener('change',async e=>{const f=e.target.files[0];VM.photo=null;if(f){try{VM.photo=await createImageBitmap(f)}catch(err){$('#vMsg').textContent='That picture could not be opened. Try a JPG or PNG.'}}$('#vPicClear').classList.toggle('hidden',!VM.photo);previewVideo()});
+$('#vShare').addEventListener('click',async()=>{try{await navigator.share({files:[VM.file],title:'AminoAria',text:t('shareText')})}catch(e){}});
+$('#vPic').addEventListener('change',async e=>{const f=e.target.files[0];VM.photo=null;if(f){try{VM.photo=await createImageBitmap(f)}catch(err){$('#vMsg').textContent=t('picErr')}}$('#vPicClear').classList.toggle('hidden',!VM.photo);previewVideo()});
 $('#vPicClear').addEventListener('click',()=>{VM.photo=null;$('#vPic').value='';$('#vPicClear').classList.add('hidden');previewVideo()});
 $('#lVid').addEventListener('click',()=>{if(S.comp?.kind!=='solo'&&S.cur)renderListen();openVideo()});
 $('#cVid').addEventListener('click',()=>{if(S.comp!==S.duet){renderCompare();playDuetComp(false)}openVideo()});
@@ -3131,60 +3455,67 @@ $('#tVid').addEventListener('click',openVideo);
 
 
 /* ---------------- UI ---------------- */
-function uiPlay(){const on=P.on;$('#tIcon').innerHTML=on?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4.5v15l13-7.5z"/>';$('#tPlay').setAttribute('aria-label',on?'Pause':'Play');
-  $('#lPlay').textContent=on&&S.comp?.kind==='solo'?'Pause':'Play';$('#cPlay').textContent=on&&S.comp?.kind==='duet'?'Pause duet':'Play duet'}
-function setComp(c,title,sub){S.comp=c;loadEvents(c);$('#tTitle').textContent=title;$('#tSub').textContent=sub;['#tPlay','#tStop','#tDl','#tVid'].forEach(s=>$(s).disabled=false);lastIdx=-2;tick();draw()}
+function uiPlay(){const on=P.on;$('#tIcon').innerHTML=on?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4.5v15l13-7.5z"/>';$('#tPlay').setAttribute('aria-label',on?t('pause'):t('play'));
+  $('#lPlay').textContent=on&&S.comp?.kind==='solo'?t('pause'):t('play');$('#cPlay').textContent=on&&S.comp?.kind==='duet'?t('pauseDuet'):t('playDuet')}
+function compTitles(){if(S.comp&&S.compTitle){const [a,b]=S.compTitle();$('#tTitle').textContent=a;$('#tSub').textContent=b}else{$('#tTitle').textContent=t('tTitle');$('#tSub').textContent=t('tSub')}}
+function setComp(c,fn){S.comp=c;S.compTitle=fn;loadEvents(c);compTitles();['#tPlay','#tStop','#tDl','#tVid'].forEach(s=>$(s).disabled=false);lastIdx=-2;tick();draw()}
 function stepDone(){$('#n-species').classList.toggle('done',!!S.sp);$('#n-organ').classList.toggle('done',!!S.organ);$('#n-protein').classList.toggle('done',!!S.prot);$('#n-listen').classList.toggle('done',!!S.cur);$('#n-compare').classList.toggle('done',!!(S.A&&S.B))}
 
-function renderFilter(){const f=[['all','All'],...Object.entries(GROUPS).map(([k,v])=>[k,v[0]])];
+function renderFilter(){const f=[['all',t('all')],...Object.keys(GROUPS).map(k=>[k,tg(k)])];
   $('#spFilter').innerHTML=f.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${esc(l)}</button>`).join('')}
 function renderSpecies(){const q=$('#spSearch').value.trim().toLowerCase();
-  const L=SPECIES.filter(s=>(S.filter==='all'||s.grp===S.filter)&&(!q||(s.name+' '+s.sci).toLowerCase().includes(q)));
-  $('#spGrid').innerHTML=L.length?L.map(s=>`<button class="card" data-sp="${esc(s.id)}" aria-pressed="${S.sp?.id===s.id}"><b><span class="dot" style="background:${GROUPS[s.grp][1]}"></span>${esc(s.name)}</b><i>${esc(s.sci)}</i></button>`).join(''):'<div class="empty">No match. You can add it below.</div>'}
+  const L=SPECIES.filter(s=>(S.filter==='all'||s.grp===S.filter)&&(!q||(s.name+' '+tsp(s)+' '+s.sci).toLowerCase().includes(q)));
+  $('#spGrid').innerHTML=L.length?L.map(s=>`<button class="card" data-sp="${esc(s.id)}" aria-pressed="${S.sp?.id===s.id}"><b><span class="dot" style="background:${(GROUPS[s.grp]||GROUPS.other)[1]}"></span>${esc(tsp(s))}</b><i>${esc(s.sci)}</i></button>`).join(''):`<div class="empty">${esc(t('noMatch'))}</div>`}
 function renderOrgans(){if(!S.sp)return;let L=ORGANS[kindOf(S.sp)];if(S.sp.grp==='fish')L=L.filter(o=>o[0]!=='lung');
-  $('#orgFor').textContent='for '+S.sp.name;
-  $('#orgGrid').innerHTML=L.map(([k,n,d])=>`<button class="card" data-org="${k}" aria-pressed="${S.organ===k}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('')}
+  $('#orgFor').textContent=t('orgFor',{sp:tsp(S.sp)});
+  $('#orgGrid').innerHTML=L.map(([k,n,d])=>{const [a,b]=torg(k,n,d);return `<button class="card" data-org="${k}" aria-pressed="${S.organ===k}"><b>${esc(a)}</b><small>${esc(b)}</small></button>`}).join('')}
 function renderProteins(){if(!S.organ)return;const all=plist[S.organ],L=all.slice(S.page*10,S.page*10+10);
-  $('#pList').innerHTML=L.map((p,i)=>`<button class="card" data-p="${S.page*10+i}" aria-pressed="${S.prot===p}"><b>${esc(p.name)}</b><span>${esc(p.desc)}</span>${p.genes.length&&(VERT.has(S.sp.grp)||S.sp.model)?`<small>Gene ${esc(p.genes[0])}</small>`:''}</button>`).join('');
-  $('#pPage').textContent=`Proteins ${S.page*10+1}–${S.page*10+L.length} of ${all.length}`;$('#pMore').disabled=false;$('#pMore').textContent=S.page?'Back to the first 10':'Show 10 different proteins'}
-function renderLegend(){$('#legend').innerHTML=KD.split('').map(a=>`<div><b style="background:${AACOL[a]}">${a}</b>${AANAME[a]}<em>${noteName(pitchOf(a,S.mood))}</em></div>`).join('')}
+  $('#pList').innerHTML=L.map((p,i)=>`<button class="card" data-p="${S.page*10+i}" aria-pressed="${S.prot===p}"><b>${esc(p.name)}</b><span>${esc(p.desc)}</span>${p.genes.length&&(VERT.has(S.sp.grp)||S.sp.model)?`<small>${esc(t('gene',{g:p.genes[0]}))}</small>`:''}</button>`).join('');
+  $('#pPage').textContent=t('pPage',{a:S.page*10+1,b:S.page*10+L.length,n:all.length});$('#pMore').disabled=false;$('#pMore').textContent=S.page?t('pBack'):t('pMore')}
+function renderLegend(){$('#legend').innerHTML=KD.split('').map(a=>`<div><b style="background:${AACOL[a]}">${a}</b>${esc(taa(a))}<em>${noteName(pitchOf(a,S.mood))}</em></div>`).join('')}
 function status(el,msg,cls){const s=$(el);s.className='status '+(cls||'');s.innerHTML=msg;s.classList.toggle('hidden',!msg)}
 function seqHtml(str,used){let h='';for(let i=0;i<str.length;i++){if(i%10===0&&i)h+='<i></i>';h+=`<span data-i="${i}" style="color:${AACOL[str[i]]}"${i>=used?' class="off"':''}>${str[i]}</span>`}return h}
 
-function renderListen(){const c=S.cur;if(!c)return;
-  $('#lTitle').textContent=`${c.prot.name} · ${c.spName}`;
+function renderListenText(c,comp){
+  $('#lTitle').textContent=`${c.prot.name} · ${tsp(c.sp)||c.spName}`;
   const link=c.src==='NCBI'?`https://www.ncbi.nlm.nih.gov/protein/${encodeURIComponent(c.acc)}`:c.src==='UniProt'?`https://www.uniprot.org/uniprotkb/${encodeURIComponent(c.acc)}`:'';
-  $('#lMeta').innerHTML=c.src==='paste'?'Your pasted sequence.':`${esc(c.title)} · <i>${esc(c.organism)}</i> · ${c.src} <a href="${link}" target="_blank" rel="noopener">${esc(c.acc)}</a>`+(c.fb?` · <b>closest available relative</b>: no record was found for ${esc(c.spSci)} itself`:'');
-  const comp=composeSolo(c.seq,{inst:S.inst,mood:S.mood,acc:S.acc,len:S.len});
-  setComp(comp,`${c.prot.name} · ${c.spName}`,`${S.inst==='violin'?'Violin':'Flute'} · ${comp.bpm} BPM · ${c.seq.length.toLocaleString()} amino acids`);
+  $('#lMeta').innerHTML=c.src==='paste'?esc(t('pastedMeta')):`${esc(c.title)} · <i>${esc(c.organism)}</i> · ${c.src} <a href="${link}" target="_blank" rel="noopener">${esc(c.acc)}</a>`+(c.fb?' · '+t('closest',{sci:esc(c.spSci)}):'');
   $('#lFacts').classList.remove('hidden');
-  $('#lFacts').innerHTML=[[c.seq.length.toLocaleString(),'amino acids'],[fmt(comp.total*comp.e),'length of piece'],[comp.bpm+' BPM','tempo'],[comp.passes>1?comp.passes+' times':(comp.used<comp.full?'first '+comp.used:'all'),comp.passes>1?'sequence plays':'amino acids played'],[comp.run.n>1?comp.run.n+' × '+comp.run.aa:'none','longest held note'+(comp.run.n>1?` (${AANAME[comp.run.aa]}, position ${comp.run.at})`:'')]].map(([b,s])=>`<div class="fact"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const n=x=>x.toLocaleString(LANG==='zh'?'zh-CN':LANG);
+  $('#lFacts').innerHTML=[[n(c.seq.length),t('fAA')],[fmt(comp.total*comp.e),t('fLen')],[comp.bpm+' BPM',t('fTempo')],[comp.passes>1?t('fTimes',{n:comp.passes}):(comp.used<comp.full?t('fFirst',{n:comp.used}):t('fAll')),comp.passes>1?t('fPlays'):t('fPlayed')],[comp.run.n>1?comp.run.n+' × '+comp.run.aa:t('fNone'),t('fHeld')+(comp.run.n>1?' '+t('fHeldAt',{aa:taa(comp.run.aa),i:comp.run.at}):'')]].map(([b,s])=>`<div class="fact"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+}
+function renderListen(){const c=S.cur;if(!c)return;
+  const comp=composeSolo(c.seq,{inst:S.inst,mood:S.mood,acc:S.acc,len:S.len});S.solo=comp;
+  setComp(comp,()=>[`${c.prot.name} · ${tsp(c.sp)||c.spName}`,t('soloSub',{inst:tinst(S.inst),bpm:comp.bpm,n:c.seq.length.toLocaleString()})]);
+  renderListenText(c,comp);
   const sq=$('#lSeq');sq.classList.remove('hidden');sq.innerHTML=seqHtml(c.seq,comp.used);
   ['#lPlay','#lDl','#lVid','#lA','#lB'].forEach(s=>$(s).disabled=false);stepDone();
 }
 async function loadProtein(p,sp,target){
-  const say=m=>status(target==='B'?'#cStatus':'#lStatus',esc(m));
+  const say=m=>status(target==='B'?'#cStatus':'#lStatus',esc(m)),spn=tsp(sp);
   const res=await fetchProtein(sp,p,say);
   if(res.r){const r=res.r;const obj={prot:p,spName:sp.name,spSci:sp.sci,sp,seq:r.seq,acc:r.acc,title:r.title,organism:r.organism,fb:r.fb,src:r.src,label:`${p.name} (${sp.name})`};
-    status(target==='B'?'#cStatus':'#lStatus',`Found ${esc(r.acc)} · ${r.seq.length.toLocaleString()} amino acids${r.fb?` from ${esc(r.organism)}, the closest available relative`:''}.${res.note?' '+esc(res.note):''}`,'ok');return obj}
+    status(target==='B'?'#cStatus':'#lStatus',esc(t('found',{acc:r.acc,n:r.seq.length.toLocaleString()})+(r.fb?t('foundRel',{o:r.organism}):'')+'.'+(res.note?' '+t(res.note):'')),'ok');return obj}
   const link=ncbiLink(sp,p);
-  if(res.none) status(target==='B'?'#cStatus':'#lStatus',`NCBI has no ${esc(p.name)} record for ${esc(sp.name)} or its close relatives yet. Try another protein, or <a href="${link}" target="_blank" rel="noopener">search NCBI yourself</a> and paste a sequence.`,'err');
-  else status(target==='B'?'#cStatus':'#lStatus',`This page could not reach NCBI (${esc(res.err?.message||'blocked')}). Check your connection, or <a href="${link}" target="_blank" rel="noopener">open the search on NCBI</a>, copy the FASTA text and use “Paste a FASTA sequence from NCBI”.`,'err');
+  if(res.none) status(target==='B'?'#cStatus':'#lStatus',t('none',{p:esc(p.name),sp:esc(spn),link:esc(link)}),'err');
+  else status(target==='B'?'#cStatus':'#lStatus',t('blocked',{e:esc(res.err?.message||'blocked'),link:esc(link),paste:esc(t('pasteSum'))}),'err');
   if(target!=='B') $('#paste').open=true;
   return null;
 }
-function renderSlot(k){const o=S[k],el=$('#slot'+k);
-  el.innerHTML=o?`<span class="tagl">${k} · ${k==='A'?'violin':'flute'}</span><h3>${esc(o.prot.name)}</h3><p class="muted small" style="margin:0">${esc(o.spName)}${o.organism&&o.organism!==o.spSci?` (<i>${esc(o.organism)}</i>)`:''} · ${o.seq.length.toLocaleString()} amino acids${o.acc?' · '+esc(o.acc):''}</p>`
-  :`<span class="tagl">${k} · ${k==='A'?'violin':'flute'}</span><h3>Empty</h3><p class="muted small" style="margin:0">${k==='A'?'Load a protein in Step 4, then press “Use as A”.':'Press “Use as B”, or fetch the same protein from another species below.'}</p>`}
-function renderCompare(){renderSlot('A');renderSlot('B');
-  const qs=$('#qSp');if(S.A&&S.A.prot.key!=='paste'){const kd=kindOf(S.A.sp);qs.disabled=false;$('#qGo').disabled=false;
-    qs.innerHTML=SPECIES.filter(s=>kindOf(s)===kd&&s.id!==S.A.sp.id&&!(S.A.prot.key==='lung'&&s.grp==='fish')).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}
-  else{qs.disabled=true;$('#qGo').disabled=true;qs.innerHTML='<option>Load A first</option>'}
+function renderSlot(k){const o=S[k],el=$('#slot'+k),tag=t(k==='A'?'tagA':'tagB');
+  el.innerHTML=o?`<span class="tagl">${esc(tag)}</span><h3>${esc(o.prot.name)}</h3><p class="muted small" style="margin:0">${esc(tsp(o.sp)||o.spName)}${o.organism&&o.organism!==o.spSci?` (<i>${esc(o.organism)}</i>)`:''} · ${esc(t('nAA',{n:o.seq.length.toLocaleString()}))}${o.acc?' · '+esc(o.acc):''}</p>`
+  :`<span class="tagl">${esc(tag)}</span><h3>${esc(t('empty'))}</h3><p class="muted small" style="margin:0">${esc(t(k==='A'?'slotA':'slotB'))}</p>`}
+function renderQuick(){const qs=$('#qSp'),keep=qs.value;
+  if(S.A&&S.A.prot.key!=='paste'){const kd=kindOf(S.A.sp),any=S.A.prot.key==='others';qs.disabled=false;$('#qGo').disabled=false;
+    qs.innerHTML=SPECIES.filter(s=>(any||kindOf(s)===kd)&&s.id!==S.A.sp.id&&!(S.A.prot.key==='lung'&&s.grp==='fish')).map(s=>`<option value="${esc(s.id)}">${esc(tsp(s))}</option>`).join('');if(keep&&[...qs.options].some(o=>o.value===keep))qs.value=keep}
+  else{qs.disabled=true;$('#qGo').disabled=true;qs.innerHTML=`<option>${esc(t('loadAFirst'))}</option>`}}
+function renderDuetFacts(d){
+  $('#cFacts').innerHTML=[[d.al.pct+'%',t('dId')],[(d.al.id+d.al.sim).toLocaleString(),t('dSim')],[d.al.A.length.toLocaleString(),t('dCols')],[fmt(d.total*d.e),t('dLen')]].map(([b,s])=>`<div class="fact"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}
+function renderCompare(){renderSlot('A');renderSlot('B');renderQuick();
   const ready=!!(S.A&&S.B);['#cPlay','#cDl','#cVid','#cSwap'].forEach(s=>$(s).disabled=!ready);
   if(!ready){$('#cFacts').classList.add('hidden');$('#aln').classList.add('hidden');stepDone();return}
   const d=composeDuet(S.A,S.B,{mood:S.mood,acc:S.acc,len:S.len});S.duet=d;
-  $('#cFacts').classList.remove('hidden');
-  $('#cFacts').innerHTML=[[d.al.pct+'%','identical amino acids'],[(d.al.id+d.al.sim).toLocaleString(),'identical or similar positions'],[d.al.A.length.toLocaleString(),'aligned positions'],[fmt(d.total*d.e),'length of duet']].map(([b,s])=>`<div class="fact"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('#cFacts').classList.remove('hidden');renderDuetFacts(d);
   let h='';const al=d.al;for(let k=0;k<al.A.length;k+=60){const a=al.A.slice(k,k+60),b=al.B.slice(k,k+60),m=al.mk.slice(k,k+60);
     const row=s=>[...s].map((ch,i)=>`<span data-i="${k+i}"${ch!=='-'?` style="color:${AACOL[ch]}"`:''}>${ch}</span>`).join('');
     h+=`A ${String(k+1).padStart(5)} ${row(a)}\n          <span class="m">${esc(m)}</span>\nB ${String(k+1).padStart(5)} ${row(b)}\n\n`}
@@ -3195,24 +3526,24 @@ function renderCompare(){renderSlot('A');renderSlot('B');
 $('#spFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.filter=b.dataset.f;renderFilter();renderSpecies()});
 $('#spSearch').addEventListener('input',renderSpecies);
 $('#spGrid').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;const sp=SPECIES.find(s=>s.id===b.dataset.sp);
-  if(S.sp&&kindOf(S.sp)!==kindOf(sp)){S.organ=null;S.prot=null;$('#pList').innerHTML='<div class="empty">Pick an organ to see ten proteins that work there.</div>';$('#pMore').disabled=true;$('#pPage').textContent=''}
-  if(S.organ==='lung'&&sp.grp==='fish'){S.organ=null;S.prot=null;$('#pList').innerHTML='<div class="empty">Fish breathe with gills, so pick another organ.</div>'}
+  if(S.sp&&kindOf(S.sp)!==kindOf(sp)){S.organ=null;S.prot=null;$('#pList').innerHTML=`<div class="empty">${esc(t('pEmpty'))}</div>`;$('#pMore').disabled=true;$('#pPage').textContent=''}
+  if(S.organ==='lung'&&sp.grp==='fish'){S.organ=null;S.prot=null;$('#pList').innerHTML=`<div class="empty">${esc(t('gills'))}</div>`}
   S.sp=sp;renderSpecies();renderOrgans();if(S.organ)renderProteins();stepDone();go('organ')});
 $('#spAdd').addEventListener('submit',e=>{e.preventDefault();const name=$('#addName').value.trim(),sci=$('#addSci').value.trim().replace(/\s+/g,' ');if(!name||!sci)return;
   const sp={id:'c-'+slug(sci),name,sci,grp:$('#addKind').value,custom:1};if(!SPECIES.find(s=>s.id===sp.id))SPECIES.push(sp);save();S.filter='all';$('#spSearch').value='';renderFilter();renderSpecies();$('#spAdd').reset()});
 $('#orgGrid').addEventListener('click',e=>{const b=e.target.closest('[data-org]');if(!b)return;S.organ=b.dataset.org;S.page=0;S.prot=null;renderOrgans();renderProteins();stepDone();go('protein')});
 $('#pMore').addEventListener('click',()=>{S.page=S.page?0:1;renderProteins()});
 $('#pList').addEventListener('click',async e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=plist[S.organ][+b.dataset.p];S.prot=p;renderProteins();stepDone();
-  go('listen');$('#lTitle').textContent=`${p.name} · ${S.sp.name}`;$('#lMeta').textContent=p.desc;['#lPlay','#lDl','#lVid','#lA','#lB'].forEach(s=>$(s).disabled=true);$('#lFacts').classList.add('hidden');$('#lSeq').classList.add('hidden');$('#pasteLink').href=ncbiLink(S.sp,p);$('#pasteLink').textContent='Open this search on NCBI Protein';
+  go('listen');$('#lTitle').textContent=`${p.name} · ${tsp(S.sp)}`;$('#lMeta').textContent=p.desc;['#lPlay','#lDl','#lVid','#lA','#lB'].forEach(s=>$(s).disabled=true);$('#lFacts').classList.add('hidden');$('#lSeq').classList.add('hidden');$('#pasteLink').href=ncbiLink(S.sp,p);$('#pasteLinkTxt').textContent=t('pasteLinkSearch');
   const sp=S.sp;const r=await loadProtein(p,sp,'main');if(r&&S.prot===p){S.cur=r;renderListen()}});
-$('#pasteGo').addEventListener('click',()=>{const seq=cleanSeq($('#pasteBox').value);if(seq.length<10){status('#lStatus','That does not look like a protein sequence. Paste at least 10 amino acid letters.','err');return}
+$('#pasteGo').addEventListener('click',()=>{const seq=cleanSeq($('#pasteBox').value);if(seq.length<10){status('#lStatus',esc(t('pasteBad')),'err');return}
   const hdr=($('#pasteBox').value.match(/^>\s*(.+)$/m)||[])[1]||'',org=(hdr.match(/\[([^\]]+)\]\s*$/)||[])[1]||'',acc=(hdr.match(/^([A-Z]{1,4}_?\d+(?:\.\d+)?)\s/)||[])[1]||'';
   const fromHdr=hdr.replace(/\s*\[[^\]]+\]\s*$/,'').replace(/^[A-Z]{1,4}_?\d+(?:\.\d+)?\s+/,'').replace(/^(?:sp|tr)\|[^|]+\|\S+\s*/,'').trim();
   const nm=($('#pasteName').value.trim()||fromHdr||'Pasted protein').slice(0,60);
   const known=org&&SPECIES.find(x=>x.sci.toLowerCase()===org.toLowerCase());
   const sp=known||(org?{name:org,sci:org,grp:S.sp?.grp||'mammal',id:'paste'}:(S.sp||{name:'Pasted',sci:'',grp:'mammal',id:'paste'}));
   S.cur={prot:S.prot&&S.prot.name===nm?S.prot:{name:nm,key:'paste',desc:''},spName:sp.name,spSci:sp.sci,sp,seq,acc,title:hdr||nm,organism:org||sp.sci,fb:false,src:'paste',label:`${nm} (${sp.name})`};
-  status('#lStatus',`Using your pasted sequence: ${seq.length.toLocaleString()} amino acids.`,'ok');renderListen()});
+  status('#lStatus',esc(t('pasteOk',{n:seq.length.toLocaleString()})),'ok');renderListen()});
 $$('[data-inst]').forEach(b=>b.addEventListener('click',()=>{S.inst=b.dataset.inst;$$('[data-inst]').forEach(x=>x.setAttribute('aria-pressed',x===b));save();if(S.cur&&S.comp?.kind!=='duet')renderListen()}));
 $('#mood').addEventListener('change',e=>{S.mood=e.target.value;save();renderLegend();if(S.comp?.kind==='duet')renderCompare(),playDuetComp(false);else if(S.cur)renderListen();else draw()});
 $('#len').addEventListener('change',e=>{S.len=e.target.value;save();if(S.comp?.kind==='duet'){renderCompare();playDuetComp(false)}else if(S.cur)renderListen()});
@@ -3233,14 +3564,34 @@ $('#cSwap').addEventListener('click',()=>{[S.A,S.B]=[S.B,S.A];renderCompare();if
 $('#qGo').addEventListener('click',async()=>{const sp=SPECIES.find(s=>s.id===$('#qSp').value);if(!sp||!S.A)return;$('#qGo').disabled=true;
   const r=await loadProtein(S.A.prot,sp,'B');$('#qGo').disabled=false;if(r){S.B=r;renderCompare()}});
 function playDuetComp(play){if(!S.duet||!S.A||!S.B)return;const d=S.duet;
-  setComp(d,`${S.A.prot.name}: ${S.A.spName} and ${S.B.spName}`,`Duet · A violin, B flute · ${d.al.pct}% identical · ${d.bpm} BPM`);if(play)startPlay()}
+  const A=S.A,B=S.B;setComp(d,()=>[A.prot.name===B.prot.name?t('duetTitle',{p:A.prot.name,a:tsp(A.sp)||A.spName,b:tsp(B.sp)||B.spName}):t('duetTitle2',{a:A.label,b:B.label}),t('duetSub',{pct:d.al.pct,bpm:d.bpm})]);if(play)startPlay()}
 $('#cPlay').addEventListener('click',()=>{if(S.comp?.kind==='duet'&&S.comp===S.duet)toggle();else{renderCompare();playDuetComp(true)}});
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&S.comp&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();toggle()}});
+
+/* language */
+function applyLang(l){LANG=TR[l]?l:'en';document.documentElement.lang={en:'en',zh:'zh-Hans',fr:'fr',es:'es'}[LANG];
+  $$('[data-i18n]').forEach(el=>{el.innerHTML=t(el.dataset.i18n)});
+  $$('[data-i18n-ph]').forEach(el=>{el.placeholder=LANG==='en'?STATIC_EN['ph:'+el.dataset.i18nPh]:t(el.dataset.i18nPh)});
+  $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
+  $('#pNote').classList.toggle('hidden',LANG==='en');
+  $('#pasteLinkTxt').textContent=S.prot?t('pasteLinkSearch'):t('pasteLinkTxt');
+  renderFilter();renderSpecies();
+  if(S.sp)renderOrgans();
+  if(S.organ)renderProteins();else if(S.sp&&!S.organ&&$('#pList .empty'))$('#pList .empty').textContent=t('pEmpty');
+  renderLegend();renderSlot('A');renderSlot('B');renderQuick();if(S.duet&&S.A&&S.B)renderDuetFacts(S.duet);
+  if(S.cur&&S.solo)renderListenText(S.cur,S.solo);else if(S.prot&&S.sp){$('#lTitle').textContent=`${S.prot.name} · ${tsp(S.sp)}`;$('#lMeta').textContent=S.prot.desc}
+  compTitles();uiPlay();draw();save();
+}
+$$('[data-i18n]').forEach(el=>{STATIC_EN[el.dataset.i18n]=el.innerHTML});
+$$('[data-i18n-ph]').forEach(el=>{STATIC_EN['ph:'+el.dataset.i18nPh]=el.placeholder});
+$$('[data-lang]').forEach(b=>b.addEventListener('click',()=>{applyLang(b.dataset.lang);if(b.dataset.lang!=='en'){$('#howto').open=true;go('guide')}}));
+$('#n-how').addEventListener('click',()=>{$('#howto').open=true});
 
 /* init */
 $('#mood').value=S.mood;$('#len').value=S.len;$('#acc').checked=S.acc;$$('[data-inst]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.inst===S.inst));
 renderFilter();renderSpecies();renderLegend();renderCompare();stepDone();
-window.__AA={S,composeSolo,composeDuet,buildMidi,align,plist,SPECIES,queries,drawVideo,videoInfo,pickCodecs,renderAudio};
+{const nl=(navigator.language||'').toLowerCase(),auto=nl.startsWith('zh')?'zh':nl.startsWith('fr')?'fr':nl.startsWith('es')?'es':'en';const L0=SAVED_LANG||auto;if(L0!=='en')applyLang(L0)}
+window.__AA={applyLang,t,S,composeSolo,composeDuet,buildMidi,align,plist,SPECIES,queries,drawVideo,videoInfo,pickCodecs,renderAudio};
 }
 </script>
 </body>
