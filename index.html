@@ -287,6 +287,10 @@ html{scroll-behavior:smooth;scroll-padding-top:64px}
       <label class="field">Picture for the top (optional)<input type="file" id="vPic" accept="image/*"></label>
       <button class="btn hidden" id="vPicClear">Remove picture</button>
     </div>
+    <div class="row" id="vOpts" style="margin:4px 0 6px">
+      <label class="field">Length<select id="vLen"><option value="0">Whole piece</option><option value="60">First 60 seconds</option><option value="30">First 30 seconds</option></select></label>
+      <label class="field">Size<select id="vSize"><option value="1080">Sharp · 1080 × 1080</option><option value="720">Faster · 720 × 720</option></select></label>
+    </div>
     <div class="vbar hidden" id="vBar"><i></i></div>
     <p class="small" id="vMsg" aria-live="polite" style="min-height:1.5em"></p>
     <div class="row">
@@ -2880,19 +2884,19 @@ const VOICE={
   const lp=X.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(7500,f*6.5);lp.Q.value=0.7;
   const pk=X.createBiquadFilter();pk.type='peaking';pk.frequency.value=2600;pk.gain.value=3;
   const o1=osc('sawtooth',f),o2=osc('sawtooth',f);o1.detune.value=-5;o2.detune.value=6;vib(t,d,f,0.0055,5.6,[o1,o2]);
-  o1.connect(lp);o2.connect(lp);lp.connect(pk);pk.connect(g);g.connect(out);[o1,o2].forEach(o=>{o.start(t);o.stop(end+0.6)})},
+  o1.connect(lp);o2.connect(lp);lp.connect(pk);pk.connect(g);g.connect(out);[o1,o2].forEach(o=>{o.start(t);o.stop(end+0.6)});o1.onended=()=>g.disconnect()},
  flute(out,t,d,m,v){const f=hz(m),a=v/127*0.2,end=t+d,g=X.createGain();
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.05);g.gain.setTargetAtTime(a*0.85,t+0.05,0.4);g.gain.setTargetAtTime(0,end,0.06);
   const o1=osc('sine',f),o2=osc('triangle',f*2),g2=X.createGain();g2.gain.value=0.12;vib(t,d,f,0.004,5,[o1,o2]);
   o1.connect(g);o2.connect(g2);g2.connect(g);
   const n=X.createBufferSource();n.buffer=XN;n.loop=true;const bp=X.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f*2;bp.Q.value=1.5;const ng=X.createGain();
   ng.gain.setValueAtTime(a*0.5,t);ng.gain.setTargetAtTime(a*0.06,t+0.03,0.05);ng.gain.setTargetAtTime(0,end,0.05);n.connect(bp);bp.connect(ng);ng.connect(out);
-  g.connect(out);[o1,o2,n].forEach(o=>{o.start(t);o.stop(end+0.5)})},
+  g.connect(out);[o1,o2,n].forEach(o=>{o.start(t);o.stop(end+0.5)});o1.onended=()=>{g.disconnect();ng.disconnect()}},
  harp(out,t,d,m,v){const f=hz(m),a=v/127*0.13,g=X.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.004);g.gain.setTargetAtTime(0,t+0.004,0.45);
   const lp=X.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(6000,f*5);const o1=osc('triangle',f),o2=osc('sine',f*2),g2=X.createGain();g2.gain.value=0.25;
-  o1.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(out);[o1,o2].forEach(o=>{o.start(t);o.stop(t+2.6)})},
+  o1.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(out);[o1,o2].forEach(o=>{o.start(t);o.stop(t+2.6)});o1.onended=()=>g.disconnect()},
  cello(out,t,d,m,v){const f=hz(m),a=v/127*0.09,end=t+d,g=X.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+0.2);g.gain.setTargetAtTime(0,end-0.05,0.18);
-  const lp=X.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650+f*2;const o=osc('sawtooth',f);vib(t,d,f,0.003,5,[o]);o.connect(lp);lp.connect(g);g.connect(out);o.start(t);o.stop(end+0.8)}
+  const lp=X.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650+f*2;const o=osc('sawtooth',f);vib(t,d,f,0.003,5,[o]);o.connect(lp);lp.connect(g);g.connect(out);o.start(t);o.stop(end+0.8);o.onended=()=>g.disconnect()}
 };
 const P={ev:[],i:0,t0:0,off:0,on:false,timer:0,bus:null,dur:0};
 function loadEvents(c){
@@ -2970,8 +2974,9 @@ function videoInfo(){
   const u=S.cur;return {c,sub:'Protein music',voices:[{tag:'♪',name:u.prot.name,sub:`${u.spName} · ${S.inst}`}],file:`aminoaria-${slug(u.prot.name)}-${slug(u.spName)}-${S.inst}`};
 }
 const vLength=c=>c.total*c.e+VLEAD+2.2;
+const vT=info=>info.T||vLength(info.c);
 function drawVideo(g,t,info,photo){
-  const c=info.c,mt=t-VLEAD,dur=c.total*c.e,T=vLength(c),TOP=610,stage='#0f3d3a';
+  const c=info.c,mt=t-VLEAD,T=vT(info),dur=Math.min(c.total*c.e,T-VLEAD-1.2),TOP=610,stage='#0f3d3a';
   g.textAlign='left';g.textBaseline='alphabetic';g.globalAlpha=1;
   g.fillStyle=stage;g.fillRect(0,0,VW,VW);g.fillStyle='#ffffff';g.fillRect(0,0,VW,TOP);
   g.fillStyle=stage;g.font='700 56px Fraunces, Georgia, serif';g.fillText('AminoAria',52,100);
@@ -3014,11 +3019,15 @@ function drawVideo(g,t,info,photo){
   g.textAlign='right';g.fillText(fmt(Math.max(0,Math.min(dur,mt))),VW-52,VW-34);g.textAlign='left';
   const fade=t<0.8?1-t/0.8:t>T-1.6?(t-(T-1.6))/1.6:0;if(fade>0){g.globalAlpha=Math.min(1,fade);g.fillStyle=stage;g.fillRect(0,0,VW,VW);g.globalAlpha=1}
 }
-async function renderAudio(T,sr){
+async function renderAudio(T,sr,prog){
   const oac=new OfflineAudioContext(2,Math.ceil(sr*T),sr),ch=chain(oac),bus=oac.createGain();bus.connect(ch.master);bus.connect(ch.rev);
   bus.gain.setValueAtTime(1,Math.max(0,T-1.6));bus.gain.linearRampToValueAtTime(0,T-0.05);
-  const pans=panners(oac,bus),sx=X,sn=XN;X=oac;XN=ch.noise;
-  try{for(const x of P.ev)VOICE[x.inst](pans[x.pan],VLEAD+x.t,x.d,x.m,x.v)}finally{X=sx;XN=sn}
+  const pans=panners(oac,bus),ev=P.ev.filter(x=>VLEAD+x.t<T);let i=0;
+  const add=until=>{const sx=X,sn=XN;X=oac;XN=ch.noise;try{while(i<ev.length&&VLEAD+ev[i].t<until){const x=ev[i++];VOICE[x.inst](pans[x.pan],VLEAD+x.t,x.d,x.m,x.v)}}finally{X=sx;XN=sn}};
+  if(typeof oac.suspend==='function'){ // create notes just before they play: much faster than building thousands of nodes up front
+    const step=0.5;add(step*2);
+    for(let t=step;t<T-0.01;t+=step){const at=t;try{oac.suspend(at).then(()=>{add(at+step*2);if(prog)prog(at/T);oac.resume()})}catch(e){add(Infinity);break}}
+  }else add(Infinity);
   return oac.startRendering();
 }
 const VX={cancel:false};
@@ -3030,35 +3039,36 @@ async function pickCodecs(){
   return v&&a?{v,a}:null;
 }
 async function encodeMp4(info,photo,codecs,prog){
-  const c=info.c,T=vLength(c),N=Math.ceil(T*VFPS),sr=48000;let err=null;
-  prog(0.02,'Composing the sound…');
-  const abuf=await renderAudio(T,sr);
-  const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:VW,height:VW,frameRate:VFPS},audio:{codec:codecs.a.mux,sampleRate:sr,numberOfChannels:2},fastStart:'in-memory',firstTimestampBehavior:'offset'});
+  const c=info.c,T=vT(info),N=Math.ceil(T*VFPS),sr=48000,VS=info.size||VW;let err=null;
+  prog(0.01,'Composing the sound…');
+  const abuf=await renderAudio(T,sr,f=>prog(0.01+0.14*f,`Composing the sound… ${Math.round(100*f)}%`));
+  const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:VS,height:VS,frameRate:VFPS},audio:{codec:codecs.a.mux,sampleRate:sr,numberOfChannels:2},fastStart:'in-memory',firstTimestampBehavior:'offset'});
   const aenc=new AudioEncoder({output:(k,m)=>muxer.addAudioChunk(k,m),error:e=>err=e});aenc.configure(codecs.a.cfg);
   const c0=abuf.getChannelData(0),c1=abuf.getChannelData(1),CH=4800;
   for(let o=0;o<abuf.length;o+=CH){const n=Math.min(CH,abuf.length-o),d=new Float32Array(n*2);d.set(c0.subarray(o,o+n));d.set(c1.subarray(o,o+n),n);
     const ad=new AudioData({format:'f32-planar',sampleRate:sr,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(o/sr*1e6),data:d});aenc.encode(ad);ad.close()}
   await aenc.flush();aenc.close();if(err)throw err;
-  const venc=new VideoEncoder({output:(k,m)=>muxer.addVideoChunk(k,m),error:e=>err=e});venc.configure(codecs.v);
-  const cvs=document.createElement('canvas');cvs.width=cvs.height=VW;const g=cvs.getContext('2d');
+  const venc=new VideoEncoder({output:(k,m)=>muxer.addVideoChunk(k,m),error:e=>err=e});venc.configure({...codecs.v,width:VS,height:VS,bitrate:VS<VW?1100000:1800000});
+  const cvs=document.createElement('canvas');cvs.width=cvs.height=VS;const g=cvs.getContext('2d');
+  const wait=()=>new Promise(r=>{if('ondequeue' in venc)venc.addEventListener('dequeue',r,{once:true});else setTimeout(r,2)});
   for(let i=0;i<N;i++){if(err)throw err;if(VX.cancel)throw new Error('cancelled');
-    drawVideo(g,i/VFPS,info,photo);
+    g.setTransform(VS/VW,0,0,VS/VW,0,0);drawVideo(g,i/VFPS,info,photo);
     const f=new VideoFrame(cvs,{timestamp:Math.round(i*1e6/VFPS),duration:Math.round(1e6/VFPS)});venc.encode(f,{keyFrame:i%(VFPS*2)===0});f.close();
-    while(venc.encodeQueueSize>6)await new Promise(r=>setTimeout(r,2));
-    if(i%10===0){prog(0.08+0.9*i/N,`Drawing the video… ${Math.round(100*i/N)}%`);await new Promise(r=>setTimeout(r,0))}}
+    while(venc.encodeQueueSize>6)await wait();
+    if(i%15===0){prog(0.15+0.84*i/N,`Making the video… ${Math.round(100*i/N)}%`);await new Promise(r=>setTimeout(r,0))}}
   await venc.flush();venc.close();if(err)throw err;
   muxer.finalize();return {blob:new Blob([muxer.target.buffer],{type:'video/mp4'}),ext:'mp4'};
 }
 async function recordLive(info,photo,prog){ // fallback for browsers without WebCodecs: records in real time
   if(!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream))throw new Error('This browser cannot make videos. Try Chrome, Edge or Safari.');
   stopPlay();audio();await AC.resume();
-  const cvs=document.createElement('canvas');cvs.width=cvs.height=VW;const g=cvs.getContext('2d');drawVideo(g,0,info,photo);
+  const VS=info.size||VW,cvs=document.createElement('canvas');cvs.width=cvs.height=VS;const g=cvs.getContext('2d');g.setTransform(VS/VW,0,0,VS/VW,0,0);drawVideo(g,0,info,photo);
   const dest=AC.createMediaStreamDestination(),ch=chain(AC,dest),bus=AC.createGain();bus.connect(ch.master);bus.connect(ch.rev);if(MASTER){bus.connect(MASTER);bus.connect(REV)}const pans=panners(AC,bus);
   const type=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
   const rec=new MediaRecorder(new MediaStream([...cvs.captureStream(VFPS).getVideoTracks(),...dest.stream.getAudioTracks()]),type?{mimeType:type,videoBitsPerSecond:2500000}:{});
   const parts=[];rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
-  const T=vLength(info.c),t0=AC.currentTime+0.3;let i=0;
-  rec.start(1000);
+  const T=vT(info),t0=AC.currentTime+0.3;let i=0;
+  bus.gain.setValueAtTime(1,t0+Math.max(0,T-1.6));bus.gain.linearRampToValueAtTime(0,t0+T);rec.start(1000);
   await new Promise((res,rej)=>{const tick=()=>{const t=AC.currentTime-t0;
       while(i<P.ev.length&&t0+VLEAD+P.ev[i].t<AC.currentTime+0.4){const x=P.ev[i++];X=AC;XN=ch.noise;VOICE[x.inst](pans[x.pan],Math.max(AC.currentTime,t0+VLEAD+x.t),x.d,x.m,x.v)}
       XN=NOISE;drawVideo(g,Math.max(0,t),info,photo);prog(Math.min(0.99,t/T),`Recording in real time… ${fmt(Math.max(0,t))} of ${fmt(T)}. Keep this tab open.`);
@@ -3074,27 +3084,30 @@ async function previewVideo(){const info=VM.info;if(!info)return;try{await Promi
 function openVideo(){
   if(S.comp?.kind==='duet'&&S.comp!==S.duet){renderCompare();playDuetComp(false)}
   const info=videoInfo();if(!info)return;pausePlay();VM.info=info;VX.cancel=false;
-  $('#vWhat').textContent=`${info.voices.map(v=>v.name+' ('+v.sub.split(' · ')[0]+')').join(' and ')} · ${fmt(vLength(info.c))} · square 1080 × 1080, ready for Facebook`;
+  $('#vWhat').textContent=`${info.voices.map(v=>v.name+' ('+v.sub.split(' · ')[0]+')').join(' and ')} · a square video, ready for Facebook`;
+  $('#vLen').options[0].textContent=`Whole piece · ${fmt(vLength(info.c))}`;$('#vOpts').classList.remove('hidden');vOpts();
   $('#vMsg').textContent='';$('#vBar').classList.add('hidden');$('#vGo').disabled=false;$('#vGo').classList.remove('hidden');$('#vShare').classList.add('hidden');$('#vSave').classList.add('hidden');$('#vPicRow').classList.remove('hidden');
   $('#vModal').classList.remove('hidden');previewVideo();$('#vGo').focus();
 }
+function vOpts(){const info=VM.info;if(!info)return;const L=+$('#vLen').value;info.T=L?Math.min(vLength(info.c),L+VLEAD):0;info.size=+$('#vSize').value}
 function closeVideo(){VX.cancel=true;$('#vModal').classList.add('hidden')}
 async function makeVideo(){
-  const info=VM.info;$('#vGo').disabled=true;$('#vPicRow').classList.add('hidden');$('#vBar').classList.remove('hidden');VX.cancel=false;
+  vOpts();const info=VM.info;$('#vGo').disabled=true;$('#vPicRow').classList.add('hidden');$('#vOpts').classList.add('hidden');$('#vBar').classList.remove('hidden');VX.cancel=false;
   const bar=$('#vBar i'),prog=(f,m)=>{bar.style.width=Math.round(f*100)+'%';$('#vMsg').textContent=m};
   try{
     await previewVideo();
     const codecs=await pickCodecs();
     const out=codecs?await encodeMp4(info,VM.photo,codecs,prog):await recordLive(info,VM.photo,prog);
     if(VM.url)URL.revokeObjectURL(VM.url);VM.url=URL.createObjectURL(out.blob);
-    const name=`${info.file}.${out.ext}`;VM.file=new File([out.blob],name,{type:out.blob.type});
+    const name=`${info.file}${info.T?'-'+Math.round(info.T-VLEAD)+'s':''}.${out.ext}`;VM.file=new File([out.blob],name,{type:out.blob.type});
     const a=$('#vSave');a.href=VM.url;a.download=name;a.textContent=`Save video (${(out.blob.size/1048576).toFixed(1)} MB)`;a.classList.remove('hidden');
     try{if(navigator.canShare&&navigator.canShare({files:[VM.file]}))$('#vShare').classList.remove('hidden')}catch(e){}
     bar.style.width='100%';$('#vGo').classList.add('hidden');
     $('#vMsg').textContent=out.ext==='mp4'?'Your video is ready. On a phone, tap Share and pick Facebook, or Save Video to keep it in your photos.':'Your video is ready. This browser could only make a WebM file; Facebook accepts it, but for an MP4 that plays everywhere use Chrome, Edge or Safari.';
-  }catch(e){if(e.message!=='cancelled'){$('#vMsg').textContent='Sorry, the video could not be made: '+(e.message||e)+'. Try Chrome or Edge on a computer.';$('#vGo').disabled=false;$('#vPicRow').classList.remove('hidden')}}
+  }catch(e){if(e.message!=='cancelled'){$('#vMsg').textContent='Sorry, the video could not be made: '+(e.message||e)+'. Try Chrome or Edge on a computer.';$('#vGo').disabled=false;$('#vPicRow').classList.remove('hidden');$('#vOpts').classList.remove('hidden')}}
 }
 $('#vGo').addEventListener('click',makeVideo);
+$('#vLen').addEventListener('change',()=>{vOpts();previewVideo()});$('#vSize').addEventListener('change',vOpts);
 $('#vClose').addEventListener('click',closeVideo);
 $('#vModal').addEventListener('click',e=>{if(e.target.id==='vModal')closeVideo()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#vModal').classList.contains('hidden'))closeVideo()});
@@ -3216,7 +3229,7 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&S.comp&&!/INPUT|TEX
 /* init */
 $('#mood').value=S.mood;$('#len').value=S.len;$('#acc').checked=S.acc;$$('[data-inst]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.inst===S.inst));
 renderFilter();renderSpecies();renderLegend();renderCompare();stepDone();
-window.__AA={S,composeSolo,composeDuet,buildMidi,align,plist,SPECIES,queries};
+window.__AA={S,composeSolo,composeDuet,buildMidi,align,plist,SPECIES,queries,drawVideo,videoInfo,pickCodecs,renderAudio};
 }
 </script>
 </body>
