@@ -2869,6 +2869,16 @@ function chain(ctx,out){
   return {master,rev,noise};
 }
 function panners(ctx,bus){const pans={};for(const p of [-0.35,0,0.35]){const n=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();if(n.pan)n.pan.value=p;n.connect(bus);pans[p]=n}return pans}
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let KEEP=null; // older iPhones: a looping silent <audio> moves Web Audio off the ringer channel
+function silentWav(){const sr=22050,n=sr,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function unlockAudio(){ // call from a tap: makes sound play even when the iPhone is on silent
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(IOS&&!navigator.audioSession){try{if(!KEEP){KEEP=new Audio(silentWav());KEEP.loop=true;KEEP.setAttribute('playsinline','')}KEEP.play().catch(()=>{})}catch(e){}}
+  audio();if(AC.state!=='running')AC.resume().catch(()=>{});
+}
 function audio(){
   if(AC) return AC;
   AC=new (window.AudioContext||window.webkitAudioContext)();
@@ -2906,7 +2916,7 @@ function loadEvents(c){
   P.ev=ev;P.dur=c.total*c.e+1.2;P.off=0;
 }
 function startPlay(){
-  if(!S.comp) return;audio();AC.resume&&AC.resume();
+  if(!S.comp) return;unlockAudio();
   const bus=AC.createGain();bus.connect(MASTER);bus.connect(REV);const pans=panners(AC,bus);
   P.bus={bus,pans};if(P.off>=P.dur-1.2)P.off=0;P.t0=AC.currentTime+0.08-P.off;
   P.i=P.ev.findIndex(x=>x.t>=P.off-0.001);if(P.i<0)P.i=P.ev.length;P.on=true;P.timer=setInterval(pump,25);pump();uiPlay();loop();
@@ -2916,7 +2926,7 @@ function pump(){
   while(P.i<P.ev.length&&P.t0+P.ev[P.i].t<h){const x=P.ev[P.i++];VOICE[x.inst](P.bus.pans[x.pan],Math.max(AC.currentTime,P.t0+x.t),x.d,x.m,x.v)}
   if(AC.currentTime-P.t0>P.dur){stopPlay();}
 }
-function halt(){clearInterval(P.timer);P.on=false;if(P.bus&&AC){const b=P.bus.bus;b.gain.setTargetAtTime(0,AC.currentTime,0.03);setTimeout(()=>b.disconnect(),400)}P.bus=null;uiPlay()}
+function halt(){clearInterval(P.timer);P.on=false;if(KEEP)KEEP.pause();if(P.bus&&AC){const b=P.bus.bus;b.gain.setTargetAtTime(0,AC.currentTime,0.03);setTimeout(()=>b.disconnect(),400)}P.bus=null;uiPlay()}
 function pausePlay(){if(!P.on)return;P.off=AC.currentTime-P.t0;halt()}
 function stopPlay(){halt();P.off=0;draw();markCur(-1)}
 const pos=()=>P.on?AC.currentTime-P.t0:P.off;
@@ -3043,7 +3053,8 @@ async function encodeMp4(info,photo,codecs,prog){
   prog(0.01,'Composing the sound…');
   const abuf=await renderAudio(T,sr,f=>prog(0.01+0.14*f,`Composing the sound… ${Math.round(100*f)}%`));
   const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:VS,height:VS,frameRate:VFPS},audio:{codec:codecs.a.mux,sampleRate:sr,numberOfChannels:2},fastStart:'in-memory',firstTimestampBehavior:'offset'});
-  const aenc=new AudioEncoder({output:(k,m)=>muxer.addAudioChunk(k,m),error:e=>err=e});aenc.configure(codecs.a.cfg);
+  const fixAac=codecs.a.mux==='aac'; // AAC-LC, 48 kHz, stereo: AudioSpecificConfig 0x11 0x90
+  const aenc=new AudioEncoder({output:(k,m)=>{if(fixAac&&m&&m.decoderConfig)m={...m,decoderConfig:{...m.decoderConfig,description:new Uint8Array([0x11,0x90])}};muxer.addAudioChunk(k,m)},error:e=>err=e});aenc.configure(codecs.a.cfg);
   const c0=abuf.getChannelData(0),c1=abuf.getChannelData(1),CH=4800;
   for(let o=0;o<abuf.length;o+=CH){const n=Math.min(CH,abuf.length-o),d=new Float32Array(n*2);d.set(c0.subarray(o,o+n));d.set(c1.subarray(o,o+n),n);
     const ad=new AudioData({format:'f32-planar',sampleRate:sr,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(o/sr*1e6),data:d});aenc.encode(ad);ad.close()}
@@ -3075,7 +3086,7 @@ async function recordLive(info,photo,prog){ // fallback for browsers without Web
       if(VX.cancel){rec.stop();rej(new Error('cancelled'));return}
       if(t>=T){rec.onstop=res;rec.stop();return}
       requestAnimationFrame(tick)};requestAnimationFrame(tick)});
-  bus.disconnect();
+  bus.disconnect();if(KEEP)KEEP.pause();
   const mt=rec.mimeType||type||'video/webm';return {blob:new Blob(parts,{type:mt.split(';')[0]}),ext:mt.includes('mp4')?'mp4':'webm'};
 }
 const VM={photo:null,info:null,url:null,file:null};
@@ -3092,7 +3103,7 @@ function openVideo(){
 function vOpts(){const info=VM.info;if(!info)return;const L=+$('#vLen').value;info.T=L?Math.min(vLength(info.c),L+VLEAD):0;info.size=+$('#vSize').value}
 function closeVideo(){VX.cancel=true;$('#vModal').classList.add('hidden')}
 async function makeVideo(){
-  vOpts();const info=VM.info;$('#vGo').disabled=true;$('#vPicRow').classList.add('hidden');$('#vOpts').classList.add('hidden');$('#vBar').classList.remove('hidden');VX.cancel=false;
+  unlockAudio();vOpts();const info=VM.info;$('#vGo').disabled=true;$('#vPicRow').classList.add('hidden');$('#vOpts').classList.add('hidden');$('#vBar').classList.remove('hidden');VX.cancel=false;
   const bar=$('#vBar i'),prog=(f,m)=>{bar.style.width=Math.round(f*100)+'%';$('#vMsg').textContent=m};
   try{
     await previewVideo();
