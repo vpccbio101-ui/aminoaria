@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35776253/README.md)
 # AminoAria
 
 **Every protein has a song.**
